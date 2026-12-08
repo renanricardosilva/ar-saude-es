@@ -49,10 +49,11 @@ Esta seção cresce a cada entrega.
 
 ## Método de trabalho
 
-Scrumban adaptado para uma pessoa, o mesmo método do chuva-es:
+Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com/renanricardosilva/chuva-es):
 
-- Ciclos de cerca de três dias, com uma nota curta de retrospectiva em [`docs/retrospectivas/`](docs/retrospectivas/).
-- Quadro no GitHub Projects: Backlog → Pronto para fazer → Fazendo (no máximo 2 itens) → Revisão → Feito.
+- Sprints de seis dias de trabalho (segunda a sábado). Planejamento no domingo, com estimativa em pontos por *planning poker* e um plano por dia; *daily* no início de cada sessão; *review* e retrospectiva no sábado, registradas em [`docs/retrospectivas/`](docs/retrospectivas/).
+- Cada sprint tem um objetivo, um compromisso e um desafio (pontos extras, se houver fôlego), e vira um *milestone*.
+- Quadro no GitHub Projects (Todo → In Progress → Done), com campo de pontos e gráfico de velocidade por sprint.
 - Cada entrega entra por Pull Request, com commits no padrão Conventional Commits.
 
 **Definição de Pronto:**
