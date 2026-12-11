@@ -1,0 +1,52 @@
+name: Coleta horária do IQAr
+
+on:
+  schedule:
+    - cron: "15 * * * *"   # minuto 15 de toda hora, em UTC
+  workflow_dispatch:        # botão para rodar à mão
+
+permissions:
+  contents: write           # permite ao workflow fazer commit dos dados
+
+concurrency:
+  group: coleta-iqar        # nunca duas coletas ao mesmo tempo
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Coletar
+        id: coleta
+        continue-on-error: true
+        run: python -m src.ingestion.iqar
+
+      - name: Gravar a coleta no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bronze/iqar_api
+          if git diff --cached --quiet; then
+            echo "Nada novo para gravar."
+            exit 0
+          fi
+          git commit -m "chore(data): coleta do IQAr $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase
+          git push
+
+      - name: Falhar se a coleta falhou
+        if: steps.coleta.outcome == 'failure'
+        run: exit 1
