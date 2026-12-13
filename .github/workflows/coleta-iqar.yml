@@ -17,8 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Baixar o repositório
+      - name: Baixar o código (main)
         uses: actions/checkout@v4
+
+      - name: Baixar a branch de dados
+        uses: actions/checkout@v4
+        with:
+          ref: dados-iqar
+          path: dados
 
       - name: Preparar o Python
         uses: actions/setup-python@v5
@@ -32,9 +38,13 @@ jobs:
       - name: Coletar
         id: coleta
         continue-on-error: true
+        working-directory: dados
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: python -m src.ingestion.iqar
 
-      - name: Gravar a coleta no repositório
+      - name: Gravar a coleta na branch de dados
+        working-directory: dados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
