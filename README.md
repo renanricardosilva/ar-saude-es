@@ -1,12 +1,15 @@
 # ar-saude-es
 
+[![Testes](https://github.com/renanricardosilva/ar-saude-es/actions/workflows/testes.yml/badge.svg)](https://github.com/renanricardosilva/ar-saude-es/actions/workflows/testes.yml)
+[![Coleta horária do IQAr](https://github.com/renanricardosilva/ar-saude-es/actions/workflows/coleta-iqar.yml/badge.svg)](https://github.com/renanricardosilva/ar-saude-es/actions/workflows/coleta-iqar.yml)
+
 Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Santo, publicado pelo [IEMA](https://iema.es.gov.br/qualidadedoar), com as internações hospitalares do SUS, para servir de base a análises sobre poluição atmosférica e saúde respiratória e cardiovascular.
 
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** estrutura do repositório e documentação das decisões.
-> **Próximo passo:** coletor horário da API do Índice de Qualidade do Ar (IQAr).
+> **Já funciona:** coleta horária automática da API do IQAr, com testes e integração contínua.
+> **Próximo passo:** regras de validade dos dados e leitura do histórico da RAMQAr.
 
 ## Pergunta que a base vai responder
 
@@ -36,6 +39,15 @@ Arquitetura medalhão, com custo zero de infraestrutura:
 
 Detalhes e alternativas consideradas estão nos [ADRs](docs/decisoes/).
 
+## Coleta horária do IQAr
+
+Um workflow do GitHub Actions consulta a API do IQAr no minuto 15 de toda hora e grava a resposta **exatamente como recebida** na branch [`dados-iqar`](https://github.com/renanricardosilva/ar-saude-es/tree/dados-iqar), em `data/bronze/iqar_api/AAAA/MM/mapa_AAAAMMDDTHHMMSSZ.json` (horário da coleta em UTC).
+
+- **Dados e código separados:** a `main` guarda só código e é protegida; a `dados-iqar` guarda só as coletas.
+- **Bronze imutável:** o coletor nunca sobrescreve um arquivo.
+- **Quarentena:** respostas fora do formato esperado vão para `_rejeitados/`, e a execução falha, gerando um alerta sem perder a prova.
+- **Dado preliminar:** a API publica a hora corrente antes da validação; a planilha validada da RAMQAr prevalece quando chegar.
+
 ## Como executar
 
 ```powershell
@@ -43,9 +55,22 @@ git clone https://github.com/renanricardosilva/ar-saude-es.git
 cd ar-saude-es
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
 ```
 
-Esta seção cresce a cada entrega.
+Rodar os testes (não precisam de internet):
+
+```powershell
+python -m pytest -v
+```
+
+Fazer uma coleta manual (grava em `data/bronze/iqar_api/`, ignorada pelo Git na `main`):
+
+```powershell
+python -m src.ingestion.iqar
+```
+
+Os testes rodam automaticamente em cada pull request, e a `main` só aceita mudanças com eles verdes.
 
 ## Método de trabalho
 
