@@ -1,0 +1,32 @@
+id_flag,nome_flag,validacao
+IG,Invalidado pelo gerente,I
+IN,Não requisitado,I
+II,Dado indisponível,I
+?S,Suspeito pelo sistema,?
+?E,Suspeito pelo equipamento,?
+?G,Suspeito pelo gerente,?
+!,Dado inexistente,I
+VO,Valor acima do range,V
+VA,Valor abaixo limite detecção,V
+VQ,Valor calculado por IQA,V
+IF,Instrumento com defeito,I
+IO,Instrumento descalibrado,I
+IC,Instrumento em calibração,I
+I%,Insuficiente % de dados,I
+IL,Interferência local,I
+IE,Invalidado pelo equipamento,I
+IS,Invalidado pelo sistema,I
+IU,Invalidado pelo usuário,I
+?U,Suspeito pelo usuário,?
+IM,Dados insuficientes para a média,I
+VE,Editado pelo usuário,V
+IP,Falta de energia elétrica,I
+VI,Inserido pelo usuário,V
+ID,Instrumento desligado,I
+IT,Instrumento em Manutenção,I
+VM,Média calculada pelo sistema,V
+VU,Validado pelo usuário,V
+VC,Valor calculado por fórmula,V
+IR,Valor fora da faixa de leitura,I
+VR,Valor Retificado,V
+XX,Não alterar o Flag,V
