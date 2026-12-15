@@ -19,3 +19,6 @@ data/bronze/iqar_api/
 
 # Permite versionar apenas arquivos .gitkeep para manter as pastas vazias no Git
 !data/**/.gitkeep
+
+# Tabelas de referência pequenas, versionadas de propósito
+!data/referencia/*.csv
