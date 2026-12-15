@@ -43,6 +43,7 @@ Detalhes e alternativas consideradas estão nos [ADRs](docs/decisoes/).
 
 Um workflow do GitHub Actions consulta a API do IQAr no minuto 15 de toda hora e grava a resposta **exatamente como recebida** na branch [`dados-iqar`](https://github.com/renanricardosilva/ar-saude-es/tree/dados-iqar), em `data/bronze/iqar_api/AAAA/MM/mapa_AAAAMMDDTHHMMSSZ.json` (horário da coleta em UTC).
 
+- **Gatilho externo:** quem dispara o workflow a cada hora é o [cron-job.org](https://cron-job.org), pela API do GitHub. O agendador do próprio GitHub falhou em cerca de 95% das janelas e ficou só como reserva ([ADR 0004](docs/decisoes/0004-gatilho-externo-da-coleta-iqar.md)).
 - **Dados e código separados:** a `main` guarda só código e é protegida; a `dados-iqar` guarda só as coletas.
 - **Bronze imutável:** o coletor nunca sobrescreve um arquivo.
 - **Quarentena:** respostas fora do formato esperado vão para `_rejeitados/`, e a execução falha, gerando um alerta sem perder a prova.
@@ -90,6 +91,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 ## Decisões
 
 - [ADR-001: Arquitetura medalhão e estratégia de ingestão](docs/decisoes/adr_001_arquitetura_medalhao_e_ingestao.md)
+- [ADR 0004: Gatilho externo para a coleta horária do IQAr](docs/decisoes/0004-gatilho-externo-da-coleta-iqar.md)
 
 ## Limitações conhecidas
 
@@ -98,6 +100,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - O formato dos arquivos da RAMQAr muda ao longo dos anos (`.xls` até 2017, páginas web em 2018 e 2019, divisão por semestre em 2025).
 - O SIH cobre apenas internações pelo SUS e informa o município de residência, não a localização exata.
 - Em 2020 e 2021, a pandemia distorceu as internações respiratórias.
+- A coleta horária do IQAr tem lacuna de 13 a 15/12/2026 (só 5 coletas), período em que dependia apenas do agendador do GitHub.
 
 ## Autor
 
