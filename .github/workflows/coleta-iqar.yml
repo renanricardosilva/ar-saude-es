@@ -1,9 +1,12 @@
 name: Coleta horária do IQAr
 
+# Gatilho principal: o cron-job.org chama o workflow_dispatch no minuto 15
+# de toda hora, pela API do GitHub. O schedule abaixo fica como reserva,
+# porque o agendador do GitHub falhou na maioria das janelas (ADR 0004).
 on:
   schedule:
-    - cron: "15 * * * *"   # minuto 15 de toda hora, em UTC
-  workflow_dispatch:        # botão para rodar à mão
+    - cron: "15 * * * *"   # reserva: minuto 15 de toda hora, em UTC
+  workflow_dispatch:        # gatilho externo (cron-job.org) e botão manual
 
 permissions:
   contents: write           # permite ao workflow fazer commit dos dados
