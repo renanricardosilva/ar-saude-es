@@ -53,6 +53,7 @@ Armadilhas da página:
 - Arquivo local: `data/bronze/ramqar/rgv_2024.xlsx`, uma única aba (`Sheet`), sem legenda.
 - 8 linhas de cabeçalho e 8.774 linhas de dados horários.
 - 281 colunas: data e hora mais 140 pares (valor, flag). A unidade vem no rótulo do valor, por exemplo `Valor [µg/m³]`.
+- Horários carimbados no minuto :30 (01/01/2024 10:30, 11:30, …), sem duplicatas nem buracos internos. A série começa em 01/01 às 10:30: faltam as 10 primeiras horas do ano (conferido em 17/12/2026). A interpretação do carimbo está no [ADR 0003](decisoes/0003-contrato-da-silver-e-horario.md).
 
 ## 3. Flags de validação
 
@@ -110,6 +111,8 @@ O relatório usa nas análises só resultados horários e de 24 horas válidos e
 
 - Endpoint: `https://qualidadedoarapi.es.gov.br/api/mapa` (GET, JSON, a mesma API do mapa do IEMA).
 - Traz só a hora corrente e um único poluente por estação (o que define o índice). Dado preliminar.
+- `DataHora` vem sem fuso, no horário local, e marca o fim da hora medida (inferido em 17/12/2026; ver o [ADR 0003](decisoes/0003-contrato-da-silver-e-horario.md)).
+- Pode trazer concentrações negativas, sem flag (por exemplo, −0,99 µg/m³ de MP10 na estação 12, em 17/12/2026).
 - Coleta automática descrita no [README](../README.md#coleta-horária-do-iqar) e no [ADR 0004](decisoes/0004-gatilho-externo-da-coleta-iqar.md).
 
 **Lacuna de coleta:** até o gatilho externo assumir (15/12/2026, às 15:15), a coleta dependeu do agendador do GitHub, que quase não disparou. Entre 13/12 e 15/12, a branch `dados-iqar` tem só 5 coletas (horário de Brasília): duas manuais na implantação (13/12 às 11:29 e 11:58), duas agendadas (14/12 às 11:09 e 15/12 às 08:29) e o teste do gatilho externo (15/12 às 15:07). A partir de 15/12, às 15:15, o gatilho externo assumiu.
