@@ -64,6 +64,22 @@ Uma linha por estação, parâmetro e hora. Vale para as fontes horárias: RAMQA
 
 Se a confirmação contrariar a hipótese, muda-se a regra no leitor e recarrega-se a silver a partir da bronze, que é imutável.
 
+#### Evidência: radiação solar (17/12/2026)
+
+Se o carimbo `HH:30` marca o meio da hora, o centro da curva diária de radiação solar global, calculado com os horários convertidos por esta regra, tem de cair perto do meio-dia solar de Vitória (longitude 40,3° O, com a equação do tempo). Com os dados da silver:
+
+| Período | Dias × estações | Desvio do centro da curva em relação ao meio-dia solar (mediana) |
+| :--- | ---: | ---: |
+| 2010 | 343 | −2 min |
+| 2024 | 1.020 | −6 min |
+| 20/09 a 19/10/2019 | 28 | +16 min |
+| 21/10 a 30/11/2019 | 41 | +12 min |
+| mar–abr/2020 | 60 | +8 min |
+
+Se o carimbo marcasse o início da hora, o desvio ficaria perto de +30 min; se marcasse o fim, perto de −30 min. **A hipótese do meio da hora se confirma para as planilhas com carimbo `:30`.** O mesmo teste mostra que não há deslocamento de uma hora em nenhum dos períodos, o que confirma a hora padrão (sem horário de verão). Nuvens à tarde, comuns no litoral, puxam o centro da curva um pouco para a manhã, o que explica desvios negativos pequenos.
+
+O formato novo das planilhas (carimbo `:00`, desde julho de 2025, #38) e a API do IQAr continuam como hipótese, a confirmar na #35.
+
 ### 3. Preliminar e validado
 
 - A silver guarda os dois.

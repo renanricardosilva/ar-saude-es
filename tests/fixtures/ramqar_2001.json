@@ -1,0 +1,130 @@
+{
+ "origem": "RAMQAr_Dados_2001.xls",
+ "colunas_originais": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  49,
+  50
+ ],
+ "grade": [
+  [
+   "Data de Medição",
+   "Secretaria de Estado Assuntos do Meio Ambiente",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "RAMQAr 1 - Laranjeiras",
+   "",
+   "",
+   "",
+   "RAMQAr 4 - Enseada do Suá",
+   ""
+  ],
+  [
+   "",
+   "Qualidade do Ar",
+   "",
+   "",
+   "",
+   "Qualidade do Ar",
+   ""
+  ],
+  [
+   "",
+   "Ar Ambiente",
+   "",
+   "",
+   "",
+   "Ar Ambiente",
+   ""
+  ],
+  [
+   "",
+   "Partículas Inaláveis (<10µm)",
+   "",
+   "Partículas Totais em Suspensão",
+   "",
+   "Partículas Inaláveis (< 2.5µm)",
+   ""
+  ],
+  [
+   "",
+   "Freqüência Horária com amostra de 1 Hora a 3,0 m",
+   "",
+   "Freqüência Horária com amostra de 1 Hora a 3,0 m",
+   "",
+   "Freqüência Horária com amostra de 1 Hora a 3,0 m",
+   ""
+  ],
+  [
+   "",
+   "Rotina",
+   "",
+   "Rotina",
+   "",
+   "Rotina",
+   ""
+  ],
+  [
+   "Data",
+   "Valor [µg/m3]",
+   "Flag",
+   "Valor [µg/m3]",
+   "Flag",
+   "Valor [µg/m3]",
+   "Flag"
+  ],
+  [
+   {
+    "datetime": "2001-01-01 00:30:00"
+   },
+   63.0,
+   "",
+   82.0,
+   "",
+   "",
+   ""
+  ],
+  [
+   {
+    "datetime": "2001-01-01 01:30:00"
+   },
+   37.0,
+   "",
+   43.0,
+   "",
+   "",
+   ""
+  ],
+  [
+   {
+    "datetime": "2001-01-01 02:30:00"
+   },
+   23.0,
+   "",
+   25.0,
+   "",
+   "",
+   ""
+  ],
+  [
+   {
+    "datetime": "2001-01-01 03:30:00"
+   },
+   15.0,
+   "",
+   21.0,
+   "",
+   "",
+   ""
+  ]
+ ]
+}

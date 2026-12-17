@@ -23,7 +23,7 @@ Página de origem: [Dados de monitoramento automático](https://iema.es.gov.br/q
 | Anos | Formato | Observação |
 | :--- | :--- | :--- |
 | 2001 a 2017 | `.xls` | Um arquivo por ano, em `media/CQAI/Relatorios_diarios_anuais/` |
-| 2018 e 2019 | Página web | Não há arquivo: os dados estão em páginas HTML (`mensal` e `mensal-2`) |
+| 2018 e 2019 | `.xls` | A célula do ano aponta para páginas HTML (`mensal` e `mensal-2`), mas o PO conseguiu os arquivos `.xls` dos dois anos (baixados em 17/12/2026) |
 | 2020 a 2024 | `.xlsx` | Um arquivo por ano, com nomes e pastas diferentes a cada ano |
 | 2025 | `.xlsx` | Dividido em dois semestres (01/01 a 30/06 e 01/07 a 31/12) |
 | 2026 | `.xlsx` | Parcial, de 01/01 a 31/10 |
@@ -48,12 +48,32 @@ Armadilhas da página:
 | 2018 a 2022 | `.xlsx` | Um arquivo por ano |
 | 2023 | `.xlsx` | Pelo nome, cobre só de 01/01 a 31/03/2023 |
 
-### Estrutura da planilha RGV 2024 (conferida em 15/12/2026)
+### Formatos das planilhas da Grande Vitória (conferidos em 17/12/2026)
 
-- Arquivo local: `data/bronze/ramqar/rgv_2024.xlsx`, uma única aba (`Sheet`), sem legenda.
-- 8 linhas de cabeçalho e 8.774 linhas de dados horários.
-- 281 colunas: data e hora mais 140 pares (valor, flag). A unidade vem no rótulo do valor, por exemplo `Valor [µg/m³]`.
-- Horários carimbados no minuto :30 (01/01/2024 10:30, 11:30, …), sem duplicatas nem buracos internos. A série começa em 01/01 às 10:30: faltam as 10 primeiras horas do ano (conferido em 17/12/2026). A interpretação do carimbo está no [ADR 0003](decisoes/0003-contrato-da-silver-e-horario.md).
+Os 27 arquivos de 2001 a out/2026 foram baixados pelo PO em 17/12/2026 para `data/bronze/ramqar/rgv/` (424 MB, fora do Git). Cada ano tem um nome de arquivo próprio, e o conteúdo também muda:
+
+| Período | Arquivo | Cabeçalho | Data e hora | Nome da estação | Validação |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 2001–2016 | `.xls` | 8 linhas, a partir da 1ª | número serial do Excel, minuto :30 | `RAMQAr 1 - Laranjeiras` | coluna `Flag` |
+| 2017–2019 | `.xls` | 8 linhas, a partir da 7ª (5 linhas vazias e um título antes); uma coluna vazia depois da data | serial, :30 | `RAMQAr 1 - Laranjeiras` | `Flag` |
+| 2020, 2023, 2024, 1º sem. 2025 | `.xlsx` | 8 linhas, a partir da 1ª | data e hora, :30 | `EMQAr - RGV1 (Laranjeiras)` | `Flag` |
+| 2021 | `.xlsx` | 8 linhas; o arquivo declara ter 1 linha (metadado errado) | :30 | `Estação 1 - Laranjeiras` | `Flag` |
+| 2022 | `.xlsx` | 8 linhas | :30 | `RAMQAr 2 - Carapina` | `Flag` |
+| 2º sem. 2025, 2026 | `.xlsx` | **formato novo** "Multi-Estação", 3 linhas | texto, minuto **:00** | `EMQAr - RGV1 - Laranjeiras` | colunas `Status` |
+
+O formato novo tem leitor próprio na issue #38. As demais planilhas são lidas por `src/transform/ramqar.py` (#18), que localiza o cabeçalho pela primeira célula `Flag`, e não por número de linha nem por nome de arquivo.
+
+Particularidades encontradas ao ler os 25 arquivos da família antiga:
+
+- **Estações:** o número é estável (`RAMQAr 1`, `Estação 1` e `RGV1` são a mesma estação). A RGV8 se chamava "Cariacica" e passou a "Vila Capixaba". A RGV10 só aparece a partir de 2023. A RGV11 está na API, mas em nenhuma planilha.
+- **Rótulo errado de 2001 a 2016:** "Partículas Inaláveis (< 2.5µm)". Pelo tamanho, é MP2,5; as médias anuais ficam sempre abaixo das de MP10. As colunas só têm dados a partir de 2014.
+- **Variações de nome:** "Hidrocarbonetos Não-Metano" e "Partículas Respiráveis (< 2,5µm)". Todas estão em [`data/referencia/parametros_nomes.csv`](../data/referencia/parametros_nomes.csv).
+- **"Indíce de Qualidade do Ar"** aparece em um arquivo como coluna: é índice calculado, não medição, e fica de fora.
+- **2017 tem blocos repetidos:** as colunas das estações RGV4 e RGV6 aparecem duas vezes, com conteúdo idêntico; o leitor mantém uma cópia.
+- **1º semestre de 2025:** o CO aparece em µg/m³ e numa cópia calculada em ppm (flag VC); o leitor mantém a unidade de referência.
+- **2022:** todas as 17.514 horas de MP2,5 estão com flag IF (instrumento com defeito); não há MP2,5 válido no ano.
+- **Horas faltando:** 2 em 2004 (05/04 às 12h e 17/06 às 16h), 1 em 2019 (20/10 às 00h) e as 10 primeiras de 2024.
+- **Horário de verão:** nenhum ano tem hora repetida, e os anos de 2001 a 2018, quando o ES adotava horário de verão, têm o número completo de horas. As planilhas estão em hora padrão. A hora que falta em 20/10/2019 coincide com a regra antiga de início do horário de verão (terceiro domingo de outubro), mas a curva de radiação solar não mostra deslocamento depois dela ([ADR 0003](decisoes/0003-contrato-da-silver-e-horario.md#evidência-radiação-solar-17122026)).
 
 ## 3. Flags de validação
 
@@ -93,6 +113,18 @@ Cuidados para o código: há códigos com `?`, `!` e `%`, que precisam ser trata
 - **Flag em branco:** não está na legenda. Nos 890.470 valores com flag em branco não há nenhum negativo nem o valor 99999; por isso o projeto trata o branco como "válido, sem marcação". **Decisão do PO (15/12/2026):** a planilha é a publicação oficial do IEMA, e os valores sem flag são aceitos como válidos; casos suspeitos que aparecerem na análise serão investigados junto ao IEMA.
 - **Valores inválidos carregam número:** mais de 23 mil valores numéricos estão marcados com flags inválidas, e todos os negativos e os 99999 da planilha estão sob essas flags. Sem filtro, eles entrariam nas médias.
 - A regra de validade do projeto está no [ADR 0002](decisoes/0002-regra-de-validade-dos-dados.md).
+
+### Códigos fora da legenda (planilhas de 2001 a 2025, conferido em 17/12/2026)
+
+| Código | Ocorrências | Anos | Tratamento |
+| :--- | ---: | :--- | :--- |
+| `<` | 332 | 2003–2008 | inválido, com alerta |
+| `>` | 1 | 2011 | inválido, com alerta |
+| `VS` | 4 | 2002, 2012, 2023 | inválido, com alerta |
+| `VG` | 2 | 2020 | inválido, com alerta |
+| `IZ` | 1 | 2020 | inválido, com alerta |
+
+Pela aparência, `<` e `>` seriam os equivalentes antigos de VA e VO (censurados), e `VS` e `VG` seriam válidos. **Decisão do PO (17/12/2026):** manter a regra do ADR 0002 (código fora da legenda é inválido) até o IEMA confirmar o significado; o PO incluiu esses códigos na consulta ao IEMA. São 340 valores em cerca de 12,7 milhões.
 
 ### Critérios de representatividade do IEMA
 

@@ -1,0 +1,104 @@
+{
+ "origem": "RAMQAr_2021_completo.xlsx",
+ "colunas_originais": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "grade": [
+  [
+   "Data e Hora",
+   "Instituto Est. de Meio Ambiente e Rec. Hídricos (IEMA)",
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   "Estação 1 - Laranjeiras",
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   "Qualidade do Ar",
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   "Ar Ambiente",
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   "Dióxido de Enxofre",
+   null,
+   "Dióxido de Nitrogênio",
+   null
+  ],
+  [
+   null,
+   "Média: 1 h/ Freq.: horária/ Alt.: 3,0 m",
+   null,
+   "Média: 1 h/ Freq.: horária/ Alt.: 3,0 m",
+   null
+  ],
+  [
+   null,
+   "Rotina",
+   null,
+   "Rotina",
+   null
+  ],
+  [
+   null,
+   "Valor [µg/m3]",
+   "Flag",
+   "Valor [µg/m3]",
+   "Flag"
+  ],
+  [
+   {
+    "datetime": "2021-01-01 00:30:00"
+   },
+   null,
+   null,
+   12.8805292987558,
+   null
+  ],
+  [
+   {
+    "datetime": "2021-01-01 01:30:00"
+   },
+   null,
+   null,
+   9.43242058621144,
+   null
+  ],
+  [
+   {
+    "datetime": "2021-01-01 02:30:00"
+   },
+   null,
+   null,
+   8.8562284315529,
+   null
+  ],
+  [
+   {
+    "datetime": "2021-01-01 03:30:00"
+   },
+   null,
+   null,
+   9.96498609811151,
+   null
+  ]
+ ]
+}

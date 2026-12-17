@@ -1,0 +1,23 @@
+parametro,nome_ramqar,nome_api,unidade_ramqar,categoria
+MP10,Partículas Inaláveis (<10µm),Partículas Inaláveis (<10µm),µg/m³,Qualidade do Ar
+MP2_5,"Partículas Respiráveis (<2,5µm)","Partículas Respiráveis (<2,5µm)",µg/m³,Qualidade do Ar
+PTS,Partículas Totais em Suspensão,,µg/m³,Qualidade do Ar
+SO2,Dióxido de Enxofre,Dióxido de Enxofre,µg/m³,Qualidade do Ar
+NO2,Dióxido de Nitrogênio,Dióxido de Nitrogênio,µg/m³,Qualidade do Ar
+NO,Monóxido de Nitrogênio,,µg/m³,Qualidade do Ar
+NOX,Óxidos de Nitrogênio,,µg/m³,Qualidade do Ar
+CO,Monóxido de Carbono,Monóxido de Carbono(PPM),µg/m³,Qualidade do Ar
+O3,Ozônio,Ozônio,µg/m³,Qualidade do Ar
+HCT,Hidrocarbonetos Totais,,ppm,Qualidade do Ar
+HCNM,Hidrocarbonetos Não Metano,,ppm,Qualidade do Ar
+CH4,Metano,,ppm,Qualidade do Ar
+TEMP,Temperatura,,°C,Meteorologia
+UR,Umidade Relativa,,%,Meteorologia
+PRECIP,Precipitação Pluviométrica,,mm,Meteorologia
+PRESSAO,Pressão Atmosférica,,mbar,Meteorologia
+RAD_SOLAR,Radiação Solar Global,,W/m²,Meteorologia
+VV_ESC,Velocidade Escalar do Vento,,m/s,Meteorologia
+DV_ESC,Direção Escalar do Vento,,°,Meteorologia
+VV_VET,Velocidade Vetorial do Vento,,m/s,Meteorologia
+DV_VET,Direção Vetorial do Vento,,°,Meteorologia
+DV_DESVIO,Desvio Padrão Dir. Vento,,°,Meteorologia
