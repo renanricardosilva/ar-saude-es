@@ -1,0 +1,18 @@
+id_estacao,nome,regiao,latitude,longitude,id_api,nome_ramqar
+RGV1,Laranjeiras,Grande Vitória,-20.19614,-40.24521,1,EMQAr - RGV1 (Laranjeiras)
+RGV2,Carapina,Grande Vitória,-20.2322,-40.25489,2,EMQAr - RGV2 (Carapina)
+RGV3,Jardim Camburi,Grande Vitória,-20.25514,-40.26967,3,EMQAr - RGV3 (Jardim Camburi)
+RGV4,Enseada do Suá,Grande Vitória,-20.3133,-40.29069,4,EMQAr - RGV4 (Enseada do Suá)
+RGV5,Vitória - Centro,Grande Vitória,-20.3207,-40.33297,5,EMQAr - RGV5 (Vitória-Centro)
+RGV6,Vila Velha - IBES,Grande Vitória,-20.34865,-40.31742,6,EMQAr - RGV6 (Vila Velha-IBES)
+RGV7,Vila Velha - Centro,Grande Vitória,,,,EMQAr - RGV7 (Vila Velha-Centro)
+RGV8,Vila Capixaba,Grande Vitória,-20.34201,-40.40218,8,EMQAr - RGV8 (Vila Capixaba)
+RGV9,Cidade Continental,Grande Vitória,-20.22062,-40.22767,9,EMQAr - RGV9 (Cidade Continental)
+RGV10,Ponta Formosa,Grande Vitória,,,,EMQAr - RGV10 (Ponta Formosa)
+RGV11,Ilha do Boi - Vitória,Grande Vitória,-20.3104,-40.2825,17,
+SUL1,Meaípe,Sul,-20.737,-40.535,11,
+SUL2,Ubu,Sul,-20.80283,-40.59693,12,
+SUL3,Guanabara,Sul,-20.82134,-40.62636,13,
+SUL4,Belo Horizonte,Sul,-20.74185,-40.60891,14,
+SUL5,Mãe-Bá,Sul,-20.76741,-40.57441,15,
+SUL6,Anchieta centro,Sul,-20.81289,-40.63343,16,

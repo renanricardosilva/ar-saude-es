@@ -9,6 +9,7 @@ __pycache__/
 
 # Ignora dados brutos e processados pesados na pasta data/
 data/**/*.xlsx
+data/**/*.xls
 data/**/*.csv
 data/**/*.txt
 data/**/*.parquet

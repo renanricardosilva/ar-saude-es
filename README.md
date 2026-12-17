@@ -8,8 +8,8 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr, com testes e integração contínua.
-> **Próximo passo:** regras de validade dos dados e leitura do histórico da RAMQAr.
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a jun/2025) para a camada silver, com as regras de validade; testes e integração contínua.
+> **Próximo passo:** carga no PostgreSQL compartilhado com o chuva-es.
 
 ## Pergunta que a base vai responder
 
@@ -70,6 +70,14 @@ Fazer uma coleta manual (grava em `data/bronze/iqar_api/`, ignorada pelo Git na 
 ```powershell
 python -m src.ingestion.iqar
 ```
+
+Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git: baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)):
+
+```powershell
+python -m src.transform.ramqar
+```
+
+O leitor identifica o formato pelo conteúdo, não pelo nome do arquivo, e recusa com aviso as planilhas do formato novo (desde julho de 2025), que terão leitor próprio.
 
 Os testes rodam automaticamente em cada pull request, e a `main` só aceita mudanças com eles verdes.
 

@@ -1,0 +1,152 @@
+{
+ "origem": "Dados RGV 01.01.2024 - 31.12.2024.xlsx",
+ "colunas_originais": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  17,
+  18
+ ],
+ "grade": [
+  [
+   "Data e Hora",
+   "Instituto Est. de Meio Ambiente e Rec. Hídricos (IEMA)",
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   "EMQAr - RGV1 (Laranjeiras)",
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   "Qualidade do Ar",
+   null,
+   null,
+   null,
+   "Controle Operacional",
+   null
+  ],
+  [
+   null,
+   "Ar Ambiente",
+   null,
+   null,
+   null,
+   "Ar Interno",
+   null
+  ],
+  [
+   null,
+   "Ozônio",
+   null,
+   "Dióxido de Nitrogênio",
+   null,
+   "Temperatura Interna",
+   null
+  ],
+  [
+   null,
+   "Média:1 h/ Freq.: horária/ Alt.: 4.0 m",
+   null,
+   "Média:1 h/ Freq.: horária/ Alt.: 4.0 m",
+   null,
+   "Média:1 h/ Freq.: horária/ Alt.: 0.0 m",
+   null
+  ],
+  [
+   null,
+   "Rotina",
+   null,
+   "Rotina",
+   null,
+   "Rotina",
+   null
+  ],
+  [
+   null,
+   "Valor [µg/m³]",
+   "Flag",
+   "Valor [µg/m³]",
+   "Flag",
+   "Valor [°C]",
+   "Flag"
+  ],
+  [
+   {
+    "datetime": "2024-01-01 10:30:00"
+   },
+   31.88,
+   " ",
+   9.77,
+   " ",
+   26.9,
+   " "
+  ],
+  [
+   {
+    "datetime": "2024-01-01 11:30:00"
+   },
+   32.48,
+   " ",
+   9.51,
+   " ",
+   27,
+   " "
+  ],
+  [
+   {
+    "datetime": "2024-01-01 12:30:00"
+   },
+   35.09,
+   " ",
+   10.76,
+   " ",
+   27.2,
+   " "
+  ],
+  [
+   {
+    "datetime": "2024-01-01 13:30:00"
+   },
+   24.99,
+   " ",
+   25.46,
+   " ",
+   27.2,
+   " "
+  ],
+  [
+   {
+    "datetime": "2024-09-14 01:30:00"
+   },
+   5.55,
+   "IF",
+   7.14,
+   "IF",
+   27,
+   " "
+  ],
+  [
+   {
+    "datetime": "2024-09-14 02:30:00"
+   },
+   4.95,
+   "IF",
+   5.23,
+   "IF",
+   27,
+   " "
+  ]
+ ]
+}
