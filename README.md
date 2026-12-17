@@ -90,7 +90,8 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 
 ## Decisões
 
-- [ADR-001: Arquitetura medalhão e estratégia de ingestão](docs/decisoes/adr_001_arquitetura_medalhao_e_ingestao.md)
+- [ADR 0001: Arquitetura medalhão e estratégia de ingestão](docs/decisoes/0001-arquitetura-medalhao-e-ingestao.md)
+- [ADR 0002: Regra de validade dos dados da RAMQAr](docs/decisoes/0002-regra-de-validade-dos-dados.md)
 - [ADR 0004: Gatilho externo para a coleta horária do IQAr](docs/decisoes/0004-gatilho-externo-da-coleta-iqar.md)
 
 ## Limitações conhecidas
