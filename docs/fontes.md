@@ -91,7 +91,7 @@ Cuidados para o código: há códigos com `?`, `!` e `%`, que precisam ser trata
 - Todos os 10 códigos presentes nos dados constam da legenda. Nenhum código suspeito (`?`) aparece em 2024.
 - **Flag em branco:** não está na legenda. Nos 890.470 valores com flag em branco não há nenhum negativo nem o valor 99999; por isso o projeto trata o branco como "válido, sem marcação". **Decisão do PO (15/12/2026):** a planilha é a publicação oficial do IEMA, e os valores sem flag são aceitos como válidos; casos suspeitos que aparecerem na análise serão investigados junto ao IEMA.
 - **Valores inválidos carregam número:** mais de 23 mil valores numéricos estão marcados com flags inválidas, e todos os negativos e os 99999 da planilha estão sob essas flags. Sem filtro, eles entrariam nas médias.
-- A regra de validade do projeto será definida no ADR 0002 (#16).
+- A regra de validade do projeto está no [ADR 0002](decisoes/0002-regra-de-validade-dos-dados.md).
 
 ### Critérios de representatividade do IEMA
 

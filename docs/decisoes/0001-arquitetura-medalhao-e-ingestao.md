@@ -1,5 +1,7 @@
 # ADR 001: Adoção da Arquitetura Medalhão e Estratégia de Normalização das Redes RAMQAr e RMPS
 
+> **Nota (16/12/2026):** a lista e os significados das flags da seção 2 estão corrigidos no [ADR 0002](0002-regra-de-validade-dos-dados.md), com base na legenda oficial do IEMA.
+
 - **Status**: Aceito
 - **Data**: 16/11/2026
 - **Autor**: Renan Ricardo Silva
