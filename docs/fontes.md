@@ -72,8 +72,20 @@ Particularidades encontradas ao ler os 25 arquivos da família antiga:
 - **2017 tem blocos repetidos:** as colunas das estações RGV4 e RGV6 aparecem duas vezes, com conteúdo idêntico; o leitor mantém uma cópia.
 - **1º semestre de 2025:** o CO aparece em µg/m³ e numa cópia calculada em ppm (flag VC); o leitor mantém a unidade de referência.
 - **2022:** todas as 17.514 horas de MP2,5 estão com flag IF (instrumento com defeito); não há MP2,5 válido no ano.
+- **Fim das estações desativadas:** a RGV7 não tem nenhum valor válido depois de 30/10/2021, embora o relatório anual de 2024 diga que ela foi desativada "durante 2024"; a RGV10 tem valores válidos até 18/03/2025 (conferido no banco em 18/12/2026).
 - **Horas faltando:** 2 em 2004 (05/04 às 12h e 17/06 às 16h), 1 em 2019 (20/10 às 00h) e as 10 primeiras de 2024.
 - **Horário de verão:** nenhum ano tem hora repetida, e os anos de 2001 a 2018, quando o ES adotava horário de verão, têm o número completo de horas. As planilhas estão em hora padrão. A hora que falta em 20/10/2019 coincide com a regra antiga de início do horário de verão (terceiro domingo de outubro), mas a curva de radiação solar não mostra deslocamento depois dela ([ADR 0003](decisoes/0003-contrato-da-silver-e-horario.md#evidência-radiação-solar-17122026)).
+
+### Coordenadas das estações
+
+As coordenadas estão em [`data/referencia/estacoes.csv`](../data/referencia/estacoes.csv), em latitude e longitude (SIRGAS 2000), com a origem de cada uma na coluna `fonte_coordenada`:
+
+- **`api_iqar`:** as 15 estações da API do IQAr (`/api/mapa`).
+- **`relatorio_anual_2024`:** a RGV7 (Vila Velha-Centro, desativada em 2024) e a RGV10, que não estão na API. As coordenadas vêm da Tabela 6 do [Relatório Anual da Qualidade do Ar 2024](https://iema.es.gov.br/Media/iema/CQAI/Relatorios_anuais/Relat%C3%B3rio_Anual_da_Qualidade_do_Ar%202024%20-%20Final.pdf) do IEMA, em UTM SIRGAS 2000. A tabela não diz o fuso; com o fuso 24S (EPSG:31984), o da Grande Vitória, seis das oito estações que aparecem nas duas fontes ficam a 25–82 m das coordenadas da API, o que confirma o fuso (conferido em 18/12/2026).
+
+O relatório chama a RGV10 de "Centro de Treinamento Dom João Batista", no bairro Praia do Canto, e as planilhas, de "Ponta Formosa", bairro vizinho; o ponto é o mesmo.
+
+Duas estações têm coordenadas diferentes nas duas fontes: a **RGV3** (600 m) e a **RGV9** (535 m). Pode ser mudança de lugar da estação ou erro numa das fontes; mantivemos as da API, que é a fonte mais recente. Se a diferença muda o município, a carga no banco mostra (a RGV3 fica perto da divisa entre Vitória e Serra).
 
 ## 3. Flags de validação
 

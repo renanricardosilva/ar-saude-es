@@ -8,10 +8,47 @@ on:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+
+    # Banco descartável para os testes da carga (ADR 0005)
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: teste
+          POSTGRES_DB: ambiental_teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: teste
+      AR_TESTE_PGDATABASE: ambiental_teste
+
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v4
+
+      # As tabelas compartilhadas vêm do próprio chuva-es (main): se o esquema
+      # de lá mudar de um jeito que quebre a carga do ar, este teste avisa.
+      - name: Baixar o SQL do chuva-es
+        uses: actions/checkout@v4
+        with:
+          repository: renanricardosilva/chuva-es
+          path: chuva-es
+          sparse-checkout: sql
+
+      - name: Criar o banco de teste (tabelas do chuva-es e esquema ar)
+        run: |
+          psql -d ambiental_teste -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis"
+          psql -d ambiental_teste -v ON_ERROR_STOP=1 -f chuva-es/sql/01_criar_tabelas.sql -f chuva-es/sql/02_variaveis.sql
+          psql -d ambiental_teste -v ON_ERROR_STOP=1 -f sql/01_esquema_ar.sql
 
       - name: Preparar o Python
         uses: actions/setup-python@v5
