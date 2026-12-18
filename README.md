@@ -8,8 +8,8 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a jun/2025) para a camada silver, com as regras de validade; testes e integração contínua.
-> **Próximo passo:** carga no PostgreSQL compartilhado com o chuva-es.
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a jun/2025) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; testes e integração contínua, com banco de teste.
+> **Próximo passo:** série diária por poluente (camada gold) e internações do SIH/SUS.
 
 ## Pergunta que a base vai responder
 
@@ -49,6 +49,16 @@ Um workflow do GitHub Actions consulta a API do IQAr no minuto 15 de toda hora e
 - **Quarentena:** respostas fora do formato esperado vão para `_rejeitados/`, e a execução falha, gerando um alerta sem perder a prova.
 - **Dado preliminar:** a API publica a hora corrente antes da validação; a planilha validada da RAMQAr prevalece quando chegar.
 
+## Banco de dados
+
+O banco é o `ambiental_es` (PostgreSQL/PostGIS) do [chuva-es](https://github.com/renanricardosilva/chuva-es#banco-de-dados), num modelo dimensional. O ar tem um esquema próprio, `ar`, e compartilha as dimensões ([ADR 0005](docs/decisoes/0005-banco-compartilhado-com-o-chuva-es.md)):
+
+- **Fatos:** `ar.f_medicao_ar`, uma linha por estação, parâmetro e hora (início, em UTC), com o valor bruto, a flag, a classe da flag, o valor validado e a origem (validado ou preliminar).
+- **Dimensões compartilhadas** (esquema `public`): as estações da RAMQAr ficam na `dim_estacao`, ao lado das do INMET, ligadas ao município e às regiões; os parâmetros ficam na `dim_variavel`, e a chuva e a temperatura usam as mesmas variáveis do INMET.
+- **Extensões** (esquema `ar`): rede, região e período com medições de cada estação (`dim_estacao_ar`); código da silver, categoria e direção do vento marcada como circular (`dim_variavel_ar`).
+- **Manifesto:** `ar.manifesto_ingestao` registra cada arquivo carregado, com SHA-256, linhas e período; cada medição aponta para a carga que a gravou.
+- **Leitura:** a *view* `ar.vw_medicao_ar` traz os códigos da estação e do parâmetro e a hora e a data locais.
+
 ## Como executar
 
 ```powershell
@@ -65,6 +75,8 @@ Rodar os testes (não precisam de internet):
 python -m pytest -v
 ```
 
+Os testes da carga no banco precisam de um banco descartável e são pulados sem ele; no CI, rodam num PostgreSQL/PostGIS criado com o SQL do chuva-es.
+
 Fazer uma coleta manual (grava em `data/bronze/iqar_api/`, ignorada pelo Git na `main`):
 
 ```powershell
@@ -78,6 +90,18 @@ python -m src.transform.ramqar
 ```
 
 O leitor identifica o formato pelo conteúdo, não pelo nome do arquivo, e recusa com aviso as planilhas do formato novo (desde julho de 2025), que terão leitor próprio.
+
+Carregar a silver no banco. Pré-requisitos: o banco `ambiental_es` do chuva-es criado (com as tabelas e, para ligar as estações aos municípios, a malha municipal, conforme o [README de lá](https://github.com/renanricardosilva/chuva-es#como-executar)) e um arquivo `.env` com a conexão, copiado do [`.env.example`](.env.example) (as mesmas variáveis do chuva-es). Rode um comando de cada vez:
+
+```powershell
+psql -U postgres -d ambiental_es -f sql/01_esquema_ar.sql
+```
+
+```powershell
+python -m src.database.carga_ramqar
+```
+
+A carga cadastra as estações e os parâmetros e carrega cada planilha de origem numa transação. É idempotente: rodar de novo pula os arquivos já carregados (mesmo SHA-256) e não duplica nada; `--forcar` recarrega, e `--filtro 2024` carrega só os arquivos com "2024" no nome. A carga completa (13.258.881 linhas, de 2001 a jun/2025) levou 14 minutos e ocupa 1,6 GB com os índices (medido em 18/12/2026).
 
 Os testes rodam automaticamente em cada pull request, e a `main` só aceita mudanças com eles verdes.
 
@@ -102,6 +126,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0002: Regra de validade dos dados da RAMQAr](docs/decisoes/0002-regra-de-validade-dos-dados.md)
 - [ADR 0003: Contrato da camada silver e convenção de horário](docs/decisoes/0003-contrato-da-silver-e-horario.md)
 - [ADR 0004: Gatilho externo para a coleta horária do IQAr](docs/decisoes/0004-gatilho-externo-da-coleta-iqar.md)
+- [ADR 0005: Banco compartilhado com o chuva-es](docs/decisoes/0005-banco-compartilhado-com-o-chuva-es.md)
 
 ## Limitações conhecidas
 
@@ -110,6 +135,8 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - O formato dos arquivos da RAMQAr muda ao longo dos anos (`.xls` até 2017, páginas web em 2018 e 2019, divisão por semestre em 2025).
 - O SIH cobre apenas internações pelo SUS e informa o município de residência, não a localização exata.
 - Em 2020 e 2021, a pandemia distorceu as internações respiratórias.
+- O banco do ar depende do banco do chuva-es: as tabelas compartilhadas são criadas por lá.
+- A direção do vento está na `dim_variavel` com agregação "média" (a restrição do chuva-es só aceita soma ou média), mas não pode ser agregada por média aritmética: a camada gold precisa usar a média vetorial.
 - A coleta horária do IQAr tem lacuna de 13 a 15/12/2026 (só 5 coletas), período em que dependia apenas do agendador do GitHub.
 
 ## Autor
