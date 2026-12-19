@@ -69,6 +69,8 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 ```
 
+Instalação e testes conferidos do zero em 19/12/2026: clone numa pasta nova, `.venv` limpo, `pip install` e `pytest` (56 aprovados; 11 pulados, os que precisam de banco). A carga no banco foi conferida em 18/12/2026, no banco do PO.
+
 Rodar os testes (não precisam de internet):
 
 ```powershell
@@ -111,7 +113,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 
 - Sprints de seis dias de trabalho (segunda a sábado). Planejamento no domingo, com estimativa em pontos por *planning poker* e um plano por dia; *daily* no início de cada sessão; *review* e retrospectiva no sábado, registradas em [`docs/retrospectivas/`](docs/retrospectivas/).
 - Cada sprint tem um objetivo, um compromisso e um desafio (pontos extras, se houver fôlego), e vira um *milestone*.
-- Quadro no GitHub Projects (Todo → In Progress → Done), com campo de pontos e gráfico de velocidade por sprint.
+- Quadro no GitHub Projects (Todo → In progress → In review → Done), com campo de pontos e gráfico de velocidade por sprint; o que é de cada sprint se distingue pelo milestone.
 - Cada entrega entra por Pull Request, com commits no padrão Conventional Commits.
 
 **Definição de Pronto:**

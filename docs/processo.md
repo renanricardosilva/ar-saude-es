@@ -2,6 +2,15 @@
 
 Como o projeto é conduzido: um Scrum adaptado para uma pessoa, com o GitHub como ferramenta central. É o mesmo processo do [chuva-es](https://github.com/renanricardosilva/chuva-es).
 
+## Configurações do projeto
+
+- **Product Owner:** Renan Ricardo Silva.
+- **Idioma da conversa e dos artefatos** (issues, PRs, commits, documentos, ADRs e retrospectivas): português.
+- **Ambiente:** Windows, PowerShell e VS Code; Python 3.14 num ambiente virtual `.venv`, com todas as dependências fixadas em `requirements.txt` e `requirements-dev.txt`.
+- **Sprint:** seis dias de trabalho, de segunda a sábado; domingo é folga e dia de planejamento.
+- **Modo de operação:** gerente. O assistente faz as alterações nos arquivos do repositório local e no GitHub (issues, quadro, PRs, comentários). O PO faz os commits e o push, cola os arquivos de workflow (que a ferramenta do assistente não grava) e autoriza cada merge na `main` explicitamente ("pode fazer o merge do #N").
+- **Quadro:** toda issue nova entra em **Todo**; o que é da sprint se distingue pelo milestone (decisão do PO na retrospectiva da Sprint 2).
+
 ## Papéis
 
 - **Product Owner e desenvolvedor:** Renan Ricardo Silva, que define as prioridades, toma as decisões de produto e executa o trabalho.
@@ -19,7 +28,7 @@ Como o projeto é conduzido: um Scrum adaptado para uma pessoa, com o GitHub com
 
 - Cada issue recebe **pontos** na sequência de Fibonacci (1, 2, 3, 5, 8, 13), registrados no campo **Points** do quadro.
 - Os pontos são **relativos, não horas**: uma issue de 8 é cerca do dobro de uma de 3.
-- **Calibração:** ao fechar cada issue, um comentário curto com o estimado e o percebido (por exemplo, "estimado 5 · percebido 3: motivo").
+- **Calibração:** ao fechar cada issue, um comentário curto com o estimado, o percebido e, desde a Sprint 3, o tempo do PO (por exemplo, "estimado 5 · percebido 3 · PO: 2 h: motivo").
 - **Velocidade:** a soma dos pontos das issues entregues numa sprint, conferida na retrospectiva e no gráfico "Velocidade (pontos por sprint)" do quadro.
 
 ## Fluxo de uma issue
@@ -29,7 +38,7 @@ Como o projeto é conduzido: um Scrum adaptado para uma pessoa, com o GitHub com
 3. Os commits seguem os [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`...).
 4. O PR descreve o que entrega e fecha a issue com `Closes #N`.
 5. **Integração contínua:** o workflow "Testes" roda o pytest em cada PR; a `main` é protegida e só aceita mudanças por PR com o check `pytest` verde.
-6. **Squash and merge**, exclusão da branch, `git switch main`, `git pull`, `git branch -d` e `git fetch --prune`.
+6. **Squash and merge**, exclusão da branch, `git switch main`, `git pull`, `git branch -D` (o `-d` recusa, porque o *squash* cria um commit novo na `main`) e `git fetch --prune`.
 
 ## Dados coletados
 
@@ -39,6 +48,7 @@ As coletas automáticas ficam na branch órfã `dados-iqar`, gravadas pelo GitHu
 
 Uma issue só está pronta quando:
 
+- todos os critérios de aceite, escritos como checkboxes, foram conferidos e marcados;
 - o código roda do zero seguindo o README;
 - há pelo menos um teste para a regra principal da entrega;
 - o trabalho está integrado à `main` por um PR com os testes verdes;
@@ -53,3 +63,4 @@ Decisões de arquitetura e de método são registradas como ADRs em `docs/deciso
 | Sprint | Período | Planejado | Entregue |
 |--------|---------|-----------|----------|
 | 1 | 09 a 13/12/2026 | 5 + 3 (desafio); +2 da #25, reestimada para 5 | 5 + 5 de desafio (todo o compromisso, em 4 sessões extras; #15 não iniciada) |
+| 2 | 14 a 19/12/2026 | 30 + 8 (desafio); +3 da #31 (acréscimo) | 30 + 3 de acréscimo = 33 (todo o compromisso, em 5 sessões; desafio #20 não iniciado) |
