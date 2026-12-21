@@ -33,12 +33,12 @@ jobs:
 
     steps:
       - name: Baixar o repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # As tabelas compartilhadas vêm do próprio chuva-es (main): se o esquema
       # de lá mudar de um jeito que quebre a carga do ar, este teste avisa.
       - name: Baixar o SQL do chuva-es
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: renanricardosilva/chuva-es
           path: chuva-es
@@ -51,7 +51,7 @@ jobs:
           psql -d ambiental_teste -v ON_ERROR_STOP=1 -f sql/01_esquema_ar.sql
 
       - name: Preparar o Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
