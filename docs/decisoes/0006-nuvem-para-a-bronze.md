@@ -1,0 +1,53 @@
+# ADR 0006: A bronze na nuvem — Azure como casa do ecossistema ambiental
+
+- **Status:** Aceito
+- **Data:** 21/12/2026
+- **Decisão de:** Renan Ricardo Silva (PO)
+- **Issue:** #37
+
+## Contexto
+
+Os arquivos originais (bronze) do ar-saude-es e do chuva-es estão no computador do PO, que tem pouco espaço livre. Os dados são públicos, mas o IEMA republica arquivos (flags suspeitas viram definitivas) e links somem: guardar os originais é o que garante a reprodutibilidade. Em 21/12/2026, a bronze do ar-saude-es tinha 434 MB em 33 arquivos; o SIH/SUS (#22) e a bronze do chuva-es vão somar a isso.
+
+O PO também quer um **banco ambiental do estado** que sirva boletins automatizados, painéis (Power BI) e outros projetos. Um boletim automatizado precisa de um banco sempre ligado; o `ambiental_es` ([ADR 0005](0005-banco-compartilhado-com-o-chuva-es.md)) roda hoje no computador do PO.
+
+Contas disponíveis em 21/12/2026:
+
+- **Google Cloud:** período de teste com crédito de R$ 1.830,55 e 67 dias restantes (até o fim de fevereiro de 2027). Ao fim do teste, manter recursos exige o upgrade para uma conta paga; o nível gratuito permanente inclui 5 GB-mês de armazenamento regional, só nas regiões us-east1, us-west1 e us-central1 (documentação do Google Cloud, consultada em 21/12/2026).
+- **Azure for Students** (conta institucional do Senac): US$ 587 de crédito, válido até 29/11/2027, sem cartão. Quando o crédito acaba ou expira, a assinatura é desativada (não há cobrança); a oferta pode ser renovada a cada ano enquanto o PO for aluno (documentação da Microsoft, consultada em 21/12/2026).
+
+## Alternativas consideradas
+
+| Opção | Grátis | A favor | Contra |
+| :--- | :--- | :--- | :--- |
+| Google Cloud Storage | 5 GB-mês em regiões dos EUA, sem prazo (exige conta paga depois do teste) | Créditos do teste; BigQuery | Prazo curto do teste; depois do upgrade, o excedente vai para o cartão |
+| **Azure Blob Storage** | 5 GB LRS por 12 meses; na prática, coberto pelo crédito de estudante | Prazo longo, sem cartão nem cobrança surpresa; ecossistema do Power BI; PostgreSQL gerenciado para o banco | Conta ligada à matrícula no Senac |
+| Cloudflare R2 | 10 GB-mês, saída gratuita | Mais espaço, sem custo de saída | Sem banco analítico junto; pouco valor de portfólio para dados |
+| Ficar local, com manifesto | — | Custo zero | Não libera espaço nem protege contra a perda do computador |
+
+## Decisão
+
+1. **O Azure é a casa do ecossistema ambiental** e a **fonte única da verdade**: a bronze no Azure Blob Storage (#37) e, numa issue própria, o banco `ambiental_es` num PostgreSQL gerenciado do Azure (mesmo motor e PostGIS, sem reescrever SQL, carga ou dbt). Tudo que serve pessoas (boletins, Power BI, painéis da SEAMA, outros projetos) lê do Azure.
+2. **O Google Cloud é um laboratório independente**, usado pelo chuva-es enquanto durar o teste: o chuva-es construído inteiro lá, a partir dos mesmos arquivos originais. Nenhum produto lê do GCP.
+3. **Os arquivos de chuva ficam nas duas nuvens** (redundância): integrados ao banco no Azure e como base do laboratório no GCP.
+4. **Avaliação das duas nuvens** até a retrospectiva da primeira semana de fevereiro de 2027, antes do fim do teste do GCP, com o mesmo conjunto de dados (chuva) e critérios definidos antes: custo no volume real, esforço (o tempo do PO registrado nas calibrações), integração com o Power BI e os boletins, banco e geografia (PostgreSQL/PostGIS × BigQuery GIS) e o que continua grátis ou barato depois dos créditos. Se o GCP se mostrar claramente superior e o custo couber, ele pode virar a nuvem principal.
+5. **Portabilidade como regra:** arquivos com manifesto, PostgreSQL padrão, dbt e Python, para que mudar de nuvem seja mudar de endereço, não reescrever o projeto.
+6. **Alerta de orçamento antes de qualquer recurso:** `orcamento-ecossistema-ambiental`, criado em 21/12/2026 na assinatura Azure for Students, de R$ 5 por mês (o portal usa o real como moeda), com avisos em 50% e 100% do custo real e 100% do previsto, por e-mail. O alerta só avisa; quem bloqueia o gasto, na conta de estudante, é o limite do crédito.
+7. **GitHub Actions sem chave guardada:** a coleta horária do IQAr copia cada JSON novo para o Blob Storage, autenticando por credencial federada (OIDC) numa identidade do Azure. A cópia não derruba a coleta se o Azure falhar: a branch `dados-iqar` continua sendo gravada.
+8. **BigQuery:** não entra no ecossistema por enquanto; a camada gold fica no PostgreSQL. O uso do BigQuery é parte do laboratório do chuva-es e da avaliação do item 4.
+
+## Consequências
+
+### Positivas
+
+- A bronze sai do computador do PO e fica protegida contra a perda dele, por pelo menos um ano, sem custo esperado.
+- Um caminho claro para o banco na nuvem, que destrava os boletins automatizados.
+- O PO aprende as duas nuvens com projetos reais, e a escolha da principal passa a ser baseada em medidas.
+
+### Riscos e cuidados
+
+- **Matrícula:** a conta do Azure depende de o PO ser aluno do Senac. Ao se formar, a oferta não é renovada. Defesa: o manifesto (nome, origem, data e SHA-256 de cada arquivo) versionado no Git e a receita para baixar de novo do IEMA; antes do fim, migrar ou fazer o upgrade.
+- **Diretório institucional:** o Senac pode não permitir registrar aplicativos no Entra ID. Nesse caso, a credencial federada do GitHub fica numa identidade gerenciada atribuída pelo usuário, que vive dentro da assinatura do PO.
+- **Dois lugares com os mesmos dados de chuva:** sem a regra da fonte única, surgiriam dois números para a mesma chuva. Nenhum produto lê do GCP.
+- **Fim do teste do GCP:** em fevereiro de 2027, o PO decide entre o upgrade (com orçamento) e encerrar o laboratório. Nada público depende dele.
+- **Créditos do plano Google:** ainda não confirmado se cobrem o Cloud Storage e o BigQuery depois do teste, nem se exigem a conta paga.
