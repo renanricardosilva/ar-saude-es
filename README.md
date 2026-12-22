@@ -89,12 +89,6 @@ Fazer uma coleta manual (grava em `data/bronze/iqar_api/`, ignorada pelo Git na 
 python -m src.ingestion.iqar
 ```
 
-Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git: baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)):
-
-```powershell
-python -m src.transform.ramqar
-```
-
 Enviar a bronze ao Azure (só para quem tem acesso à conta; pede `az login` antes). O ensaio `--so-manifesto` calcula os hashes e lista o que seria enviado, sem acessar o Azure:
 
 ```powershell
@@ -106,6 +100,12 @@ python -m src.nuvem.bronze_azure
 ```
 
 O envio é idempotente: só sobe o que falta ou mudou (pelo SHA-256) e retoma de onde parou se a conexão cair.
+
+Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git: baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)):
+
+```powershell
+python -m src.transform.ramqar
+```
 
 O leitor identifica o formato pelo conteúdo, não pelo nome do arquivo, e recusa com aviso as planilhas do formato novo (desde julho de 2025), que terão leitor próprio.
 
