@@ -36,6 +36,16 @@ Contas disponíveis em 21/12/2026:
 7. **GitHub Actions sem chave guardada:** a coleta horária do IQAr copia cada JSON novo para o Blob Storage, autenticando por credencial federada (OIDC) numa identidade do Azure. A cópia não derruba a coleta se o Azure falhar: a branch `dados-iqar` continua sendo gravada.
 8. **BigQuery:** não entra no ecossistema por enquanto; a camada gold fica no PostgreSQL. O uso do BigQuery é parte do laboratório do chuva-es e da avaliação do item 4.
 
+## Configuração (21/12/2026)
+
+- **Grupo de recursos** `rg-ambiental-es`; **conta de armazenamento** `stambientales`; **contêiner** `bronze`, com os caminhos iguais aos de `data/bronze/` (por exemplo, `ramqar/rgv/RAMQAr_Dados_2001.xls`).
+- **Região Chile Central:** a assinatura de estudante tem uma política do diretório do Senac (*Allowed resource deployment regions*) que recusou Brazil South, East US, East US 2, Central US e South Central US. A lista permitida inclui North Central US, South Africa North, Canada Central e Chile Central; o Chile ficou por ser a mais próxima.
+- **Standard, LRS, camada Hot**, sem namespace hierárquico; só HTTPS, TLS 1.2, sem acesso anônimo, chaves gerenciadas pela Microsoft.
+- **Sem chave de acesso compartilhada:** o acesso por chave da conta está desativado e a autorização padrão é pelo Entra ID. O PO tem o papel *Colaborador de Dados do Storage Blob* na conta; o script autentica pela sessão do `az login`.
+- **Defender for Storage desligado** (custo; dados públicos).
+- **Envio** com `python -m src.nuvem.bronze_azure`: idempotente pelo SHA-256 gravado nos metadados de cada blob, em blocos de 4 MiB (um envio de arquivo inteiro estourou o tempo numa conexão doméstica). O manifesto `data/referencia/manifesto_bronze.csv` fica no Git.
+- **Primeira carga, conferida em 21/12/2026:** 29 arquivos, 444.754.807 bytes, iguais no manifesto e na listagem do próprio contêiner (`az storage blob list`). A cópia duplicada `ramqar/rgv_2024.xlsx` (mesmo SHA-256 da planilha de 2024 em `rgv/`) saiu da bronze antes do envio.
+
 ## Consequências
 
 ### Positivas
