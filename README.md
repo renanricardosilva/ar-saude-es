@@ -8,8 +8,8 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a jun/2025) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; testes e integração contínua, com banco de teste.
-> **Próximo passo:** série diária por poluente (camada gold) e internações do SIH/SUS.
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a jun/2025) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; testes e integração contínua, com banco de teste.
+> **Próximo passo:** planilhas da RAMQAr no formato novo (desde jul/2025) e série diária por poluente (camada gold).
 
 ## Pergunta que a base vai responder
 
@@ -109,6 +109,16 @@ python -m src.transform.ramqar
 
 O leitor identifica o formato pelo conteúdo, não pelo nome do arquivo, e recusa com aviso as planilhas do formato novo (desde julho de 2025), que terão leitor próprio.
 
+Baixar as internações do SIH/SUS do ES (jan/2008 em diante, cerca de 350 MB) e gravar a silver em `data/silver/internacao/` ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)). O download pula o que já está na pasta e retoma se a conexão cair:
+
+```powershell
+python -m src.ingestion.sih
+```
+
+```powershell
+python -m src.transform.sih
+```
+
 Carregar a silver no banco. Pré-requisitos: o banco `ambiental_es` do chuva-es criado (com as tabelas e, para ligar as estações aos municípios, a malha municipal, conforme o [README de lá](https://github.com/renanricardosilva/chuva-es#como-executar)) e um arquivo `.env` com a conexão, copiado do [`.env.example`](.env.example) (as mesmas variáveis do chuva-es). Rode um comando de cada vez:
 
 ```powershell
@@ -145,13 +155,17 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0003: Contrato da camada silver e convenção de horário](docs/decisoes/0003-contrato-da-silver-e-horario.md)
 - [ADR 0004: Gatilho externo para a coleta horária do IQAr](docs/decisoes/0004-gatilho-externo-da-coleta-iqar.md)
 - [ADR 0005: Banco compartilhado com o chuva-es](docs/decisoes/0005-banco-compartilhado-com-o-chuva-es.md)
+- [ADR 0006: Bronze na nuvem](docs/decisoes/0006-nuvem-para-a-bronze.md)
+- [ADR 0007: Silver de internações do SIH/SUS](docs/decisoes/0007-silver-de-internacoes.md)
 
 ## Limitações conhecidas
 
 - A cobertura varia muito entre estações e poluentes. Em 2024, algumas estações da Grande Vitória não têm nenhum dado válido de material particulado.
 - A API do IQAr traz um único poluente por estação (o que define o índice) e dado preliminar, sujeito a correção na publicação validada.
 - O formato dos arquivos da RAMQAr muda ao longo dos anos (`.xls` até 2017, páginas web em 2018 e 2019, divisão por semestre em 2025).
-- O SIH cobre apenas internações pelo SUS e informa o município de residência, não a localização exata.
+- O SIH cobre apenas internações pelo SUS, em hospitais do ES, e informa o município de residência, não a localização exata.
+- Hospitais entram e saem da base do SIH ao longo dos anos; o caso mais forte é o de fevereiro de 2013 ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)).
+- As internações dos três últimos meses da série ainda estão incompletas (`mes_incompleto`).
 - Em 2020 e 2021, a pandemia distorceu as internações respiratórias.
 - O banco do ar depende do banco do chuva-es: as tabelas compartilhadas são criadas por lá.
 - A direção do vento está na `dim_variavel` com agregação "média" (a restrição do chuva-es só aceita soma ou média), mas não pode ser agregada por média aritmética: a camada gold precisa usar a média vetorial.
