@@ -106,8 +106,13 @@ def cliente_do_conteiner(conta: str = CONTA, conteiner: str = CONTEINER):
     from azure.identity import DefaultAzureCredential
     from azure.storage.blob import BlobServiceClient
 
+    # Envio em blocos de 4 MiB, com prazo folgado por bloco: numa conexão doméstica, um
+    # PUT único de 20 MB estourava o tempo de escrita (21/12/2026). Cada bloco que falha
+    # é repetido sozinho, sem recomeçar o arquivo.
     servico = BlobServiceClient(f"https://{conta}.blob.core.windows.net",
-                                credential=DefaultAzureCredential(exclude_interactive_browser_credential=True))
+                                credential=DefaultAzureCredential(exclude_interactive_browser_credential=True),
+                                max_single_put_size=4 * 1024 * 1024, max_block_size=4 * 1024 * 1024,
+                                connection_timeout=30, read_timeout=300)
     return servico.get_container_client(conteiner)
 
 
@@ -132,7 +137,7 @@ def enviar(arquivos: list[Arquivo], conteiner, manifesto: dict[str, dict]) -> tu
         else:
             with open(arquivo.local, "rb") as f:
                 conteiner.upload_blob(arquivo.caminho, f, overwrite=True,
-                                      metadata={"sha256": arquivo.sha256})
+                                      metadata={"sha256": arquivo.sha256}, max_concurrency=2)
             enviados += 1
             enviado_em = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             log.info("enviado: %s (%s bytes)", arquivo.caminho, f"{arquivo.bytes:,}".replace(",", "."))
@@ -146,6 +151,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="só calcula os hashes e mostra o que seria enviado, sem acessar o Azure")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    # o SDK do Azure registra cada requisição HTTP em INFO; só os avisos interessam
+    logging.getLogger("azure").setLevel(logging.WARNING)
 
     arquivos = listar_bronze()
     total = sum(a.bytes for a in arquivos)
@@ -156,8 +163,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     manifesto = ler_manifesto()
-    enviados, iguais = enviar(arquivos, cliente_do_conteiner(), manifesto)
-    gravar_manifesto(manifesto)
+    try:
+        enviados, iguais = enviar(arquivos, cliente_do_conteiner(), manifesto)
+    finally:
+        # grava o que já subiu mesmo se o envio cair no meio; rodar de novo retoma
+        gravar_manifesto(manifesto)
     log.info("%s enviados, %s já estavam no Azure com o mesmo SHA-256; manifesto em %s",
              enviados, iguais, MANIFESTO.relative_to(RAIZ).as_posix())
     return 0

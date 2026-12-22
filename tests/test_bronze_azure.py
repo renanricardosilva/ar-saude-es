@@ -10,7 +10,7 @@ class ConteinerFalso:
     def __init__(self):
         self.blobs = {}
 
-    def upload_blob(self, nome, dados, overwrite, metadata):
+    def upload_blob(self, nome, dados, overwrite, metadata, max_concurrency=1):
         assert overwrite
         self.blobs[nome] = (dados.read(), metadata)
 
