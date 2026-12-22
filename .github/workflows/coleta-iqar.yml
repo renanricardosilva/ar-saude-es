@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write           # permite ao workflow fazer commit dos dados
+  id-token: write           # crachá OIDC para entrar no Azure sem chave (ADR 0006)
 
 concurrency:
   group: coleta-iqar        # nunca duas coletas ao mesmo tempo
@@ -59,6 +60,50 @@ jobs:
           git commit -m "chore(data): coleta do IQAr $(date -u +%Y-%m-%dT%H:%MZ)"
           git pull --rebase
           git push
+
+      # Cópia para o Azure Blob Storage (ADR 0006). Nunca derruba a coleta: a
+      # branch dados-iqar continua sendo gravada mesmo com o Azure fora do ar.
+      # A cada hora, sobe todo JSON que ainda não está no contêiner; assim, uma
+      # falha numa hora é recuperada na seguinte, sem passo manual.
+      - name: Entrar no Azure (OIDC, sem chave)
+        id: azure
+        if: vars.AZURE_CLIENT_ID != ''
+        continue-on-error: true
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true   # a identidade só tem papel no contêiner
+
+      - name: Copiar para o Azure os JSON que faltam lá
+        id: copia
+        if: steps.azure.outcome == 'success'
+        continue-on-error: true
+        working-directory: dados/data/bronze
+        env:
+          CONTA: stambientales
+          CONTEINER: bronze
+        run: |
+          az storage blob list --account-name "$CONTA" --container-name "$CONTEINER" \
+            --prefix iqar_api/ --auth-mode login --num-results "*" --query "[].name" -o tsv \
+            | sort > "$RUNNER_TEMP/no_azure.txt"
+          find iqar_api -type f -name '*.json' | sort > "$RUNNER_TEMP/locais.txt"
+          comm -23 "$RUNNER_TEMP/locais.txt" "$RUNNER_TEMP/no_azure.txt" > "$RUNNER_TEMP/faltam.txt"
+          echo "No Azure: $(wc -l < "$RUNNER_TEMP/no_azure.txt"); na branch: $(wc -l < "$RUNNER_TEMP/locais.txt"); faltam: $(wc -l < "$RUNNER_TEMP/faltam.txt")"
+          if [ ! -s "$RUNNER_TEMP/faltam.txt" ]; then
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/envio"
+          xargs -a "$RUNNER_TEMP/faltam.txt" -d '\n' cp --parents -t "$RUNNER_TEMP/envio"
+          az storage blob upload-batch --account-name "$CONTA" --destination "$CONTEINER" \
+            --source "$RUNNER_TEMP/envio" --auth-mode login --overwrite false --no-progress \
+            --query "length(@)" -o tsv
+
+      - name: Avisar se a cópia para o Azure falhou
+        if: vars.AZURE_CLIENT_ID != '' && (steps.azure.outcome == 'failure' || steps.copia.outcome == 'failure')
+        run: |
+          echo "::warning title=Azure::A coleta foi gravada na dados-iqar, mas a cópia para o Azure falhou. A próxima execução tenta de novo."
+          echo "⚠️ A cópia para o Azure falhou nesta execução; a coleta está salva na branch dados-iqar." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Falhar se a coleta falhou
         if: steps.coleta.outcome == 'failure'

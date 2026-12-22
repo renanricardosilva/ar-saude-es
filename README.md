@@ -49,6 +49,10 @@ Um workflow do GitHub Actions consulta a API do IQAr no minuto 15 de toda hora e
 - **Quarentena:** respostas fora do formato esperado vão para `_rejeitados/`, e a execução falha, gerando um alerta sem perder a prova.
 - **Dado preliminar:** a API publica a hora corrente antes da validação; a planilha validada da RAMQAr prevalece quando chegar.
 
+## Bronze na nuvem
+
+Os arquivos originais ficam no Azure Blob Storage, na conta `stambientales`, contêiner `bronze`, com os mesmos caminhos de `data/bronze/` ([ADR 0006](docs/decisoes/0006-nuvem-para-a-bronze.md)). O manifesto [`data/referencia/manifesto_bronze.csv`](data/referencia/manifesto_bronze.csv) registra cada arquivo: caminho, fonte, tamanho, SHA-256, origem e data do envio. Com ele, qualquer pessoa confere se a cópia que tem é a mesma, mesmo sem acesso ao Azure. Primeira carga conferida em 21/12/2026: 29 arquivos, 445 MB.
+
 ## Banco de dados
 
 O banco é o `ambiental_es` (PostgreSQL/PostGIS) do [chuva-es](https://github.com/renanricardosilva/chuva-es#banco-de-dados), num modelo dimensional. O ar tem um esquema próprio, `ar`, e compartilha as dimensões ([ADR 0005](docs/decisoes/0005-banco-compartilhado-com-o-chuva-es.md)):
@@ -84,6 +88,18 @@ Fazer uma coleta manual (grava em `data/bronze/iqar_api/`, ignorada pelo Git na 
 ```powershell
 python -m src.ingestion.iqar
 ```
+
+Enviar a bronze ao Azure (só para quem tem acesso à conta; pede `az login` antes). O ensaio `--so-manifesto` calcula os hashes e lista o que seria enviado, sem acessar o Azure:
+
+```powershell
+python -m src.nuvem.bronze_azure --so-manifesto
+```
+
+```powershell
+python -m src.nuvem.bronze_azure
+```
+
+O envio é idempotente: só sobe o que falta ou mudou (pelo SHA-256) e retoma de onde parou se a conexão cair.
 
 Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git: baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)):
 
