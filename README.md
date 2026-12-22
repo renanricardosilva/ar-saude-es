@@ -8,8 +8,8 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a jun/2025) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; testes e integração contínua, com banco de teste.
-> **Próximo passo:** série diária por poluente (camada gold) e internações do SIH/SUS.
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a jun/2025) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; testes e integração contínua, com banco de teste.
+> **Próximo passo:** planilhas da RAMQAr no formato novo (desde jul/2025) e série diária por poluente (camada gold).
 
 ## Pergunta que a base vai responder
 
@@ -164,6 +164,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - A API do IQAr traz um único poluente por estação (o que define o índice) e dado preliminar, sujeito a correção na publicação validada.
 - O formato dos arquivos da RAMQAr muda ao longo dos anos (`.xls` até 2017, páginas web em 2018 e 2019, divisão por semestre em 2025).
 - O SIH cobre apenas internações pelo SUS, em hospitais do ES, e informa o município de residência, não a localização exata.
+- Hospitais entram e saem da base do SIH ao longo dos anos; o caso mais forte é o de fevereiro de 2013 ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)).
 - As internações dos três últimos meses da série ainda estão incompletas (`mes_incompleto`).
 - Em 2020 e 2021, a pandemia distorceu as internações respiratórias.
 - O banco do ar depende do banco do chuva-es: as tabelas compartilhadas são criadas por lá.

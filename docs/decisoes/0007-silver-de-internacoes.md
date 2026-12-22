@@ -55,6 +55,14 @@ Parquet em `data/silver/internacao/ano=AAAA/` (ano da internação), refeito por
 | `mes_incompleto` | Regra 5 |
 | `arquivo_origem`, `carregado_em` | Rastreabilidade |
 
+## Primeira execução completa (22/12/2026, na máquina do PO)
+
+- 226 arquivos, 4.595.409 registros lidos e **920.478 internações**: 495.981 circulatórias e 424.497 respiratórias; 140.928 eletivas; 14.510 em meses incompletos; nenhuma sem idade. A projeção a partir da amostra era de 916 mil.
+- `n_aih` é único, e todos os dias de 01/01/2008 a 31/07/2026 têm internações.
+- A regra dos três meses se confirma na série inteira: 98,7% das internações de jan/2008 a out/2025 aparecem até três meses depois.
+- As respiratórias têm o pico em maio (média de 2.307 no mês) e o mínimo em fevereiro (1.327), e caem em 2020 (15.461, contra 22.029 em 2019), o que é compatível com a sazonalidade e com a pandemia.
+- **Quebra em 2013:** o hospital de CNES 2358050, com 6.366 internações do recorte em 2012, some da base depois de fevereiro de 2013. Isso explica a maior parte da queda de 2012 para 2013 (de 49.964 para 42.902). A causa não está nos dados; a gold e a análise precisam tratar a entrada e a saída de hospitais.
+
 ## Leitura do `.dbc`
 
 As bibliotecas `pyreaddbc` 2.0.4 e `datasus-dbc` 0.1.3 não têm versão pronta para o Python 3.14 no Windows. O projeto tem um leitor próprio, em Python puro (`src/ingestion/dbc.py`), com o algoritmo do `blast.c` (Mark Adler, licença zlib). Em 22/12/2026, a saída foi idêntica à do `datasus-dbc` em cinco arquivos de teste públicos, dois deles do DATASUS.
