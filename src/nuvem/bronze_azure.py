@@ -116,24 +116,28 @@ def cliente_do_conteiner(conta: str = CONTA, conteiner: str = CONTEINER):
     return servico.get_container_client(conteiner)
 
 
-def sha_no_blob(conteiner, caminho: str) -> str | None:
-    """SHA-256 guardado nos metadados do blob, ou None se o blob não existe."""
+def blob_existente(conteiner, caminho: str) -> tuple[str | None, str]:
+    """(SHA-256 dos metadados, data do último envio em UTC) do blob; (None, "") se não existe."""
     from azure.core.exceptions import ResourceNotFoundError
 
     try:
-        return conteiner.get_blob_client(caminho).get_blob_properties().metadata.get("sha256")
+        props = conteiner.get_blob_client(caminho).get_blob_properties()
     except ResourceNotFoundError:
-        return None
+        return None, ""
+    modificado = getattr(props, "last_modified", None)
+    quando = modificado.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if modificado else ""
+    return props.metadata.get("sha256"), quando
 
 
 def enviar(arquivos: list[Arquivo], conteiner, manifesto: dict[str, dict]) -> tuple[int, int]:
     """Envia o que falta ou mudou; atualiza o manifesto. Devolve (enviados, iguais)."""
     enviados = iguais = 0
     for arquivo in arquivos:
-        if sha_no_blob(conteiner, arquivo.caminho) == arquivo.sha256:
+        sha_remoto, quando_remoto = blob_existente(conteiner, arquivo.caminho)
+        if sha_remoto == arquivo.sha256:
             iguais += 1
-            anterior = manifesto.get(arquivo.caminho, {})
-            enviado_em = anterior.get("enviado_em_utc") or ""
+            # se o manifesto local não tem a data (envio anterior interrompido), usa a do blob
+            enviado_em = manifesto.get(arquivo.caminho, {}).get("enviado_em_utc") or quando_remoto
         else:
             with open(arquivo.local, "rb") as f:
                 conteiner.upload_blob(arquivo.caminho, f, overwrite=True,
