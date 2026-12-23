@@ -101,6 +101,22 @@ python -m src.nuvem.bronze_azure
 
 O envio é idempotente: só sobe o que falta ou mudou (pelo SHA-256) e retoma de onde parou se a conexão cair.
 
+Liberar o espaço dos originais no computador, depois do envio. O primeiro comando é um ensaio; o segundo confere cada arquivo no Azure e só então apaga a cópia local:
+
+```powershell
+python -m src.nuvem.copia_local liberar
+```
+
+```powershell
+python -m src.nuvem.copia_local liberar --confirmar
+```
+
+Trazer de volta os originais de uma fonte (`ramqar`, `datasus`, `rmps` ou `referencia`), antes de refazer a silver:
+
+```powershell
+python -m src.nuvem.copia_local trazer --fonte ramqar
+```
+
 Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git: baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)):
 
 ```powershell

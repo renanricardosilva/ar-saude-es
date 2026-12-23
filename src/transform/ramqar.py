@@ -7,6 +7,7 @@ Cobre a família de formatos com coluna "Flag" (2001 a junho de 2025) e o format
 Regras: ADR 0002 (validade), ADR 0003 (contrato e horário) e ADR 0008 (unidades).
 """
 
+import argparse
 import csv
 import logging
 import re
@@ -19,6 +20,8 @@ import openpyxl
 import pandas as pd
 import xlrd
 from openpyxl.utils.datetime import from_excel
+
+from src.nuvem.copia_local import BronzeIncompleta, exigir_completa
 
 log = logging.getLogger(__name__)
 
@@ -418,7 +421,18 @@ def salvar_silver(df: pd.DataFrame, base: Path = SILVER) -> list[Path]:
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    pasta = Path(argv[0]) if argv else BRONZE_RGV
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("pasta", nargs="?", type=Path, help="outra pasta de planilhas, sem conferir o manifesto")
+    parser.add_argument("--parcial", action="store_true",
+                        help="lê só as planilhas presentes; a silver das demais fica como está")
+    args = parser.parse_args(argv)
+    if args.pasta is None and not args.parcial:
+        try:
+            exigir_completa("ramqar/rgv/")
+        except BronzeIncompleta as erro:
+            log.error("silver mantida como estava: %s Para ler só as presentes, use --parcial.", erro)
+            return 1
+    pasta = args.pasta or BRONZE_RGV
     classes, nomes, unidades = carregar_classes_flag(), carregar_nomes_parametro(), carregar_unidades()
     lidos, recusados = 0, 0
     for arquivo in sorted(pasta.glob("*.xls*")):

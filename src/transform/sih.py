@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.ingestion.dbc import DbcInvalido, dbc_para_dbf
+from src.nuvem.copia_local import BronzeIncompleta, exigir_completa
 
 log = logging.getLogger(__name__)
 
@@ -127,6 +128,12 @@ def salvar_silver(df: pd.DataFrame, base: Path = SILVER) -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     pasta = Path(argv[0]) if argv else BRONZE_SIH
+    if not argv:  # a silver é refeita por inteiro: com meses faltando, eles se perderiam
+        try:
+            exigir_completa("datasus/sih/")
+        except BronzeIncompleta as erro:
+            log.error("silver mantida como estava: %s", erro)
+            return 1
     arquivos = sorted(pasta.glob("*.dbc"))
     if not arquivos:
         log.error("nenhum .dbc em %s; rode antes: python -m src.ingestion.sih", pasta)

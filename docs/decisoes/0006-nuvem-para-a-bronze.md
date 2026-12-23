@@ -50,6 +50,17 @@ Contas disponíveis em 21/12/2026:
 - **Envio** com `python -m src.nuvem.bronze_azure`: idempotente pelo SHA-256 gravado nos metadados de cada blob, em blocos de 4 MiB (um envio de arquivo inteiro estourou o tempo numa conexão doméstica). O manifesto `data/referencia/manifesto_bronze.csv` fica no Git.
 - **Primeira carga, conferida em 21/12/2026:** 29 arquivos, 444.754.807 bytes, iguais no manifesto e na listagem do próprio contêiner (`az storage blob list`). A cópia duplicada `ramqar/rgv_2024.xlsx` (mesmo SHA-256 da planilha de 2024 em `rgv/`) saiu da bronze antes do envio.
 
+## Cópia local sob demanda (23/12/2026, #47)
+
+O envio copia, mas não libera espaço no computador do PO. `src/nuvem/copia_local.py` resolve isso sem perder a segurança:
+
+- **`liberar`** apaga a cópia local de um arquivo só depois de **baixar o blob inteiro e recalcular o SHA-256**. O hash dos metadados diz o que foi enviado, não o que está armazenado. Se o blob falta ou difere, ou se o arquivo local difere do manifesto, ele fica. Sem `--confirmar`, é só um ensaio.
+- **`trazer --fonte`** baixa o que está no manifesto e falta na pasta, conferindo o SHA-256 antes de gravar.
+- **A silver se recusa a ser refeita** quando faltam originais do manifesto. A do SIH é refeita por inteiro, e meses ausentes se perderiam; a da RAMQAr aceita `--parcial`, porque cada planilha tem arquivo próprio.
+- **O download do SIH e a carga da RAMQAr** consultam o manifesto quando o original não está na pasta: o primeiro não baixa de novo o que já está no Azure, e a segunda não recarrega o banco inteiro.
+
+Com a cópia local liberada, o Azure passa a ser o único lugar com todos os originais. As defesas são a exclusão reversível de blobs, o manifesto no Git e a possibilidade de baixar de novo da fonte (menos a planilha de flags, recebida por e-mail).
+
 ## Consequências
 
 ### Positivas
