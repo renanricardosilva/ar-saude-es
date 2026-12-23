@@ -1,23 +1,23 @@
-parametro,nome_ramqar,nome_api,unidade_ramqar,categoria,codigo_banco,agregacao,circular
-MP10,Partículas Inaláveis (<10µm),Partículas Inaláveis (<10µm),µg/m³,Qualidade do Ar,mp10,media,nao
-MP2_5,"Partículas Respiráveis (<2,5µm)","Partículas Respiráveis (<2,5µm)",µg/m³,Qualidade do Ar,mp2_5,media,nao
-PTS,Partículas Totais em Suspensão,,µg/m³,Qualidade do Ar,pts,media,nao
-SO2,Dióxido de Enxofre,Dióxido de Enxofre,µg/m³,Qualidade do Ar,so2,media,nao
-NO2,Dióxido de Nitrogênio,Dióxido de Nitrogênio,µg/m³,Qualidade do Ar,no2,media,nao
-NO,Monóxido de Nitrogênio,,µg/m³,Qualidade do Ar,no,media,nao
-NOX,Óxidos de Nitrogênio,,µg/m³,Qualidade do Ar,nox,media,nao
-CO,Monóxido de Carbono,Monóxido de Carbono(PPM),µg/m³,Qualidade do Ar,co,media,nao
-O3,Ozônio,Ozônio,µg/m³,Qualidade do Ar,o3,media,nao
-HCT,Hidrocarbonetos Totais,,ppm,Qualidade do Ar,hct,media,nao
-HCNM,Hidrocarbonetos Não Metano,,ppm,Qualidade do Ar,hcnm,media,nao
-CH4,Metano,,ppm,Qualidade do Ar,ch4,media,nao
-TEMP,Temperatura,,°C,Meteorologia,temperatura_ar,media,nao
-UR,Umidade Relativa,,%,Meteorologia,umidade_relativa,media,nao
-PRECIP,Precipitação Pluviométrica,,mm,Meteorologia,precipitacao,soma,nao
-PRESSAO,Pressão Atmosférica,,mbar,Meteorologia,pressao_atmosferica,media,nao
-RAD_SOLAR,Radiação Solar Global,,W/m²,Meteorologia,radiacao_solar,media,nao
-VV_ESC,Velocidade Escalar do Vento,,m/s,Meteorologia,vento_velocidade_escalar,media,nao
-DV_ESC,Direção Escalar do Vento,,°,Meteorologia,vento_direcao_escalar,media,sim
-VV_VET,Velocidade Vetorial do Vento,,m/s,Meteorologia,vento_velocidade_vetorial,media,nao
-DV_VET,Direção Vetorial do Vento,,°,Meteorologia,vento_direcao_vetorial,media,sim
-DV_DESVIO,Desvio Padrão Dir. Vento,,°,Meteorologia,vento_direcao_desvio_padrao,media,nao
+parametro,nome_ramqar,nome_api,unidade_ramqar,unidade,categoria,codigo_banco,agregacao,circular
+MP10,Partículas Inaláveis (<10µm),Partículas Inaláveis (<10µm),µg/m³,µg/m³,Qualidade do Ar,mp10,media,nao
+MP2_5,"Partículas Respiráveis (<2,5µm)","Partículas Respiráveis (<2,5µm)",µg/m³,µg/m³,Qualidade do Ar,mp2_5,media,nao
+PTS,Partículas Totais em Suspensão,,µg/m³,µg/m³,Qualidade do Ar,pts,media,nao
+SO2,Dióxido de Enxofre,Dióxido de Enxofre,µg/m³,µg/m³,Qualidade do Ar,so2,media,nao
+NO2,Dióxido de Nitrogênio,Dióxido de Nitrogênio,µg/m³,µg/m³,Qualidade do Ar,no2,media,nao
+NO,Monóxido de Nitrogênio,,µg/m³,µg/m³,Qualidade do Ar,no,media,nao
+NOX,Óxidos de Nitrogênio,,µg/m³,µg/m³,Qualidade do Ar,nox,media,nao
+CO,Monóxido de Carbono,Monóxido de Carbono(PPM),µg/m³,ppm,Qualidade do Ar,co,media,nao
+O3,Ozônio,Ozônio,µg/m³,µg/m³,Qualidade do Ar,o3,media,nao
+HCT,Hidrocarbonetos Totais,,ppm,ppm,Qualidade do Ar,hct,media,nao
+HCNM,Hidrocarbonetos Não Metano,,ppm,ppm,Qualidade do Ar,hcnm,media,nao
+CH4,Metano,,ppm,ppm,Qualidade do Ar,ch4,media,nao
+TEMP,Temperatura,,°C,°C,Meteorologia,temperatura_ar,media,nao
+UR,Umidade Relativa,,%,%,Meteorologia,umidade_relativa,media,nao
+PRECIP,Precipitação Pluviométrica,,mm,mm,Meteorologia,precipitacao,soma,nao
+PRESSAO,Pressão Atmosférica,,mbar,mbar,Meteorologia,pressao_atmosferica,media,nao
+RAD_SOLAR,Radiação Solar Global,,W/m²,W/m²,Meteorologia,radiacao_solar,media,nao
+VV_ESC,Velocidade Escalar do Vento,,m/s,m/s,Meteorologia,vento_velocidade_escalar,media,nao
+DV_ESC,Direção Escalar do Vento,,°,°,Meteorologia,vento_direcao_escalar,media,sim
+VV_VET,Velocidade Vetorial do Vento,,m/s,m/s,Meteorologia,vento_velocidade_vetorial,media,nao
+DV_VET,Direção Vetorial do Vento,,°,°,Meteorologia,vento_direcao_vetorial,media,sim
+DV_DESVIO,Desvio Padrão Dir. Vento,,°,°,Meteorologia,vento_direcao_desvio_padrao,media,nao

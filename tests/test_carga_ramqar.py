@@ -99,8 +99,8 @@ def test_referencias_completas_para_o_banco():
     assert all(p["agregacao"] in {"soma", "media"} and p["circular"] in {"sim", "nao"} for p in parametros)
     # variáveis que o chuva-es já tem: as mesmas da RAMQAr, na mesma unidade
     por_codigo = {p["codigo_banco"]: p for p in parametros}
-    assert (por_codigo["precipitacao"]["parametro"], por_codigo["precipitacao"]["unidade_ramqar"]) == ("PRECIP", "mm")
-    assert (por_codigo["temperatura_ar"]["parametro"], por_codigo["temperatura_ar"]["unidade_ramqar"]) == ("TEMP", "°C")
+    assert (por_codigo["precipitacao"]["parametro"], por_codigo["precipitacao"]["unidade"]) == ("PRECIP", "mm")
+    assert (por_codigo["temperatura_ar"]["parametro"], por_codigo["temperatura_ar"]["unidade"]) == ("TEMP", "°C")
 
 
 def test_estacao_sem_coordenada_e_recusada(tmp_path):
@@ -210,7 +210,26 @@ def test_variavel_do_chuva_es_com_outra_unidade_para_a_carga(conn):
     parametros = carga.ler_parametros(REFERENCIA)
     precip = next(p for p in parametros if p["parametro"] == "PRECIP")
     with pytest.raises(ErroDeCarga, match="precipitacao"):
-        carga.cadastrar_parametros(conn, [dict(precip, unidade_ramqar="cm")])
+        carga.cadastrar_parametros(conn, [dict(precip, unidade="cm")])
+
+
+def test_migracao_do_co_para_ppm(conn, tmp_path):
+    # banco de antes do ADR 0008: CO em µg/m³
+    conn.execute("UPDATE public.dim_variavel SET unidade = 'µg/m³' WHERE codigo = 'co'")
+    carregar(conn, silver([
+        {"id_estacao": "RGV1", "parametro": "CO", "hora_inicio_utc": hora("2024-01-01T03:00"), "valor_bruto": 1145.6},
+        {"id_estacao": "RGV1", "parametro": "CO", "hora_inicio_utc": hora("2024-01-01T04:00"), "valor_bruto": 99999.0,
+         "flag": "IF", "classe_flag": "I"},
+        {"id_estacao": "RGV1", "parametro": "MP10", "hora_inicio_utc": hora("2024-01-01T03:00"), "valor_bruto": 20.0}]),
+        tmp_path)
+    sql = (REFERENCIA.parents[1] / "sql" / "02_co_em_ppm.sql").read_text(encoding="utf-8")
+    comandos = "\n".join(l for l in sql.splitlines() if not l.startswith(("\\", "BEGIN", "COMMIT", "SET client_encoding")))
+    for _ in range(2):  # a segunda vez não muda nada
+        conn.execute(comandos)
+    linhas = conn.execute("""
+        SELECT v.codigo, v.unidade, f.valor_bruto, f.valor_validado FROM ar.f_medicao_ar AS f
+        JOIN public.dim_variavel AS v USING (id_variavel) ORDER BY v.codigo, f.hora_inicio_utc""").fetchall()
+    assert linhas == [("co", "ppm", 1.0, 1.0), ("co", "ppm", 99999.0, None), ("mp10", "µg/m³", 20.0, 20.0)]
 
 
 def test_estacao_ligada_ao_municipio_mesmo_na_orla(conn):

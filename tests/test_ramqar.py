@@ -152,15 +152,73 @@ def test_converter_data(valor, esperado):
 
 # --- o que o leitor recusa ------------------------------------------------
 
-def test_formato_multi_estacao_e_recusado():
-    grade = [
-        ["Multi-Estação – Série Horária"],
-        ["Data/Hora", "EMQAr - RGV1 - Laranjeiras", None],
-        ["Data/Hora", "TempAr (C°)", "Status TempAr"],
-        ["2026-01-01 00:00:00", 25.9, None],
-    ]
-    with pytest.raises(FormatoDesconhecido):
-        ramqar.localizar_cabecalho(grade)
+GRADE_NOVA = [  # recorte do formato das planilhas de 2025 e 2026
+    ["Multi-Estação – Série Horária"],
+    ["Data/Hora", "EMQAr - RGV1 - Laranjeiras", None, None, None, None, None, None, None,
+     "EMQAr - RGV9 - Cidade Continental"],
+    ["Data/Hora", "DirVento (Y/N)", "Status DirVento", "CO (µg/m³)", "Status CO", "CO_ppm (ppm)", "Status CO_ppm",
+     "O3 (ug/m3)", "Status O3", "SO2 (ppb)", "Status SO2", "SO2_ug/m3 (ug/m3)", "Status SO2_ug/m3"],
+    ["2026-01-01 00:00:00", 119.6, None, 3600.0, None, 0.31, None, 17.5, None, 1.0, None, 2.62, "VU"],
+    ["2026-01-01 01:00:00", 114.4, None, 250.0, None, 0.22, "IT", -9999, "VI", 1.1, None, 2.88, "7"],
+    ["2026-01-01 01:37:00", 114.4, None, 250.0, None, 0.22, None, 18.0, None, 1.1, None, 2.88, None],
+    ["2026-01-01 02:00:00", "-", "-", "-", "-", "-", "-", "-", "-", None, None, None, "!"],
+]
+
+
+@pytest.fixture(scope="module")
+def nova():
+    return ramqar.ler_ramqar("nova.xlsx", grade=GRADE_NOVA).set_index(["id_estacao", "parametro", "hora_inicio_utc"])
+
+
+def _celula(df, estacao, parametro, hora_utc):
+    return df.loc[(estacao, parametro, pd.Timestamp(hora_utc, tz="UTC"))]
+
+
+def test_multiestacao_mesmo_contrato_e_colunas_certas(nova):
+    assert set(nova.reset_index().columns) == set(ramqar.COLUNAS_SILVER)
+    assert set(nova.index.droplevel(2)) == {("RGV1", "DV_ESC"), ("RGV1", "CO"), ("RGV1", "O3"), ("RGV9", "SO2")}
+    assert nova["unidade"].groupby("parametro").first().to_dict() == {
+        "DV_ESC": "°", "CO": "ppm", "O3": "µg/m³", "SO2": "µg/m³"}
+
+
+def test_multiestacao_carimbo_marca_o_inicio_da_hora(nova):
+    assert _celula(nova, "RGV1", "O3", "2026-01-01T03:00")["valor_validado"] == 17.5
+
+
+def test_multiestacao_usa_o_co_em_ppm_e_o_so2_em_micrograma(nova):
+    assert _celula(nova, "RGV1", "CO", "2026-01-01T03:00")["valor_validado"] == 0.31
+    assert _celula(nova, "RGV9", "SO2", "2026-01-01T03:00")["valor_validado"] == 2.62
+
+
+def test_multiestacao_invalidos(nova):
+    for estacao, parametro in [("RGV1", "CO"), ("RGV1", "O3"), ("RGV9", "SO2")]:  # IT, -9999 e status 7
+        assert pd.isna(_celula(nova, estacao, parametro, "2026-01-01T04:00")["valor_validado"])
+
+
+def test_multiestacao_descarta_vazios_e_linha_fora_da_hora(nova):
+    assert len(nova) == 9  # 4 séries × 2 horas + o "!" do SO2; nada de 01:37 nem dos "-"
+    assert _celula(nova, "RGV9", "SO2", "2026-01-01T05:00")["flag"] == "!"
+
+
+def test_multiestacao_coluna_desconhecida_e_erro():
+    grade = [GRADE_NOVA[0], ["Data/Hora", "EMQAr - RGV1 - Laranjeiras"],
+             ["Data/Hora", "Xileno (ug/m3)", "Status Xileno"], ["2026-01-01 00:00:00", 1.0, None]]
+    with pytest.raises(FormatoDesconhecido, match="Xileno"):
+        ramqar.ler_ramqar("nova.xlsx", grade=grade)
+
+
+def test_co_antigo_vira_ppm_e_a_sentinela_nao_muda():
+    df = pd.DataFrame({"parametro": ["CO", "CO", "SO2"], "unidade": "µg/m³",
+                       "valor_bruto": [1145.6, 99999.0, 5.0], "valor_validado": [1145.6, None, 5.0]})
+    saida = ramqar.converter_unidades(df, ramqar.carregar_unidades(coluna="unidade"))
+    assert saida["valor_bruto"].tolist() == [1.0, 99999.0, 5.0]
+    assert saida["unidade"].tolist() == ["ppm", "ppm", "µg/m³"]
+
+
+def test_unidade_sem_conversao_e_erro():
+    df = pd.DataFrame({"parametro": ["SO2"], "unidade": ["ppb"], "valor_bruto": [1.0], "valor_validado": [1.0]})
+    with pytest.raises(FormatoDesconhecido, match="ppb"):
+        ramqar.converter_unidades(df, ramqar.carregar_unidades(coluna="unidade"))
 
 
 def test_carimbo_fora_do_minuto_30_e_recusado():

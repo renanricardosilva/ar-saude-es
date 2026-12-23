@@ -168,14 +168,15 @@ def cadastrar_parametros(conn: psycopg.Connection, parametros: list[dict]) -> No
             INSERT INTO public.dim_variavel (codigo, nome, unidade, agregacao)
             VALUES (%s, %s, %s, %s)
             ON CONFLICT (codigo) DO NOTHING
-        """, (p["codigo_banco"], p["nome_ramqar"], p["unidade_ramqar"], p["agregacao"]))
+        """, (p["codigo_banco"], p["nome_ramqar"], p["unidade"], p["agregacao"]))
         id_variavel, unidade, agregacao = conn.execute(
             "SELECT id_variavel, unidade, agregacao FROM public.dim_variavel WHERE codigo = %s",
             (p["codigo_banco"],)).fetchone()
-        if (unidade, agregacao) != (p["unidade_ramqar"], p["agregacao"]):
+        if (unidade, agregacao) != (p["unidade"], p["agregacao"]):
             raise ErroDeCarga(
                 f"{p['parametro']}: a variável {p['codigo_banco']} já existe com {unidade} e {agregacao}, "
-                f"mas a RAMQAr usa {p['unidade_ramqar']} e {p['agregacao']}")
+                f"mas a RAMQAr usa {p['unidade']} e {p['agregacao']}. "
+                "Se for o CO, rode antes o sql/02_co_em_ppm.sql")
         conn.execute("""
             INSERT INTO ar.dim_variavel_ar (id_variavel, parametro, categoria, circular)
             VALUES (%s, %s, %s, %s)

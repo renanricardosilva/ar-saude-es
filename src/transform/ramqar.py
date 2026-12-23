@@ -1,11 +1,10 @@
 """Leitor da RAMQAr: planilhas anuais da rede automática (bronze) para a tabela
 longa de medições horárias (silver).
 
-Cobre a família de formatos com coluna "Flag" (2001 a junho de 2025). O formato
-"Multi-Estação", publicado a partir de julho de 2025, é recusado com
-FormatoDesconhecido e terá leitor próprio.
+Cobre a família de formatos com coluna "Flag" (2001 a junho de 2025) e o formato
+"Multi-Estação – Série Horária" (desde julho de 2025), reconhecido pelo título.
 
-Regras: ADR 0002 (validade) e ADR 0003 (contrato e horário).
+Regras: ADR 0002 (validade), ADR 0003 (contrato e horário) e ADR 0008 (unidades).
 """
 
 import csv
@@ -28,9 +27,14 @@ BRONZE_RGV = Path("data/bronze/ramqar/rgv")
 SILVER = Path("data/silver/medicao_horaria")
 
 FUSO_LOCAL = timezone(timedelta(hours=-3))  # UTC-3 fixo (ADR 0003)
-SENTINELA = 99999.0
+SENTINELAS = [99999.0, -9999.0]
+TITULO_MULTIESTACAO = "Multi-Estação"
+# 1 ppm de CO a 25 °C e 760 mmHg, as condições de referência da Conama 506/2024 (ADR 0008)
+FATORES = {("CO", "µg/m³", "ppm"): 1 / 1145.6}
 CATEGORIAS_EXCLUIDAS = {"Controle Operacional"}
 FLAGS_CENSURADAS = {"VA", "VO"}
+UNIDADES_MULTIESTACAO = {"ug/m3": "µg/m³", "C°": "°C", "%RH": "%", "mb": "mbar", "watt/m2": "W/m²",
+                         "graus": "°", "Y/N": "°"}
 LINHAS_DE_BUSCA = 30  # o cabeçalho é procurado nas primeiras linhas
 COLUNAS_SILVER = [
     "fonte", "origem", "id_estacao", "parametro", "unidade",
@@ -40,7 +44,7 @@ COLUNAS_SILVER = [
 
 
 class FormatoDesconhecido(Exception):
-    """A planilha não segue a família de formatos com coluna Flag."""
+    """A planilha não segue nenhum dos formatos conhecidos."""
 
 
 # ---------------------------------------------------------------- leitura
@@ -180,10 +184,17 @@ def carregar_nomes_parametro(pasta: Path = REFERENCIA) -> dict[str, str | None]:
     return nomes
 
 
-def carregar_unidades(pasta: Path = REFERENCIA) -> dict[str, str]:
-    """Código do parâmetro -> unidade de referência."""
+def carregar_unidades(pasta: Path = REFERENCIA, coluna: str = "unidade_ramqar") -> dict[str, str]:
+    """Código do parâmetro -> unidade nas planilhas com Flag (ou a do projeto, coluna="unidade")."""
     with open(pasta / "parametros.csv", encoding="utf-8") as f:
-        return {l["parametro"]: normalizar_unidade(f"[{_texto(l['unidade_ramqar'])}]") for l in csv.DictReader(f)}
+        return {l["parametro"]: normalizar_unidade(f"[{_texto(l[coluna])}]") for l in csv.DictReader(f)}
+
+
+def carregar_nomes_multiestacao(pasta: Path = REFERENCIA) -> dict[tuple[str, str], str | None]:
+    """(nome, unidade) no formato Multi-Estação -> código; None = ignorar a coluna."""
+    with open(pasta / "parametros_multiestacao.csv", encoding="utf-8") as f:
+        return {(_texto(l["nome_original"]), _texto(l["unidade_original"])): l["parametro"] or None
+                for l in csv.DictReader(f)}
 
 
 def _chave(nome: str) -> str:
@@ -203,7 +214,7 @@ def aplicar_regras(df: pd.DataFrame, classes: dict[str, str]) -> pd.DataFrame:
     if desconhecidas:
         log.warning("flags fora da legenda, tratadas como inválidas: %s", desconhecidas)
     valor = pd.to_numeric(df["valor_bruto"], errors="coerce")
-    valido = (classe == "V") & valor.notna() & (valor != SENTINELA)
+    valido = (classe == "V") & valor.notna() & ~valor.isin(SENTINELAS)
     df = df.assign(
         flag=flag.where(flag != "", None),
         classe_flag=classe,
@@ -214,11 +225,29 @@ def aplicar_regras(df: pd.DataFrame, classes: dict[str, str]) -> pd.DataFrame:
     return df
 
 
-def converter_horario(carimbos: pd.Series) -> tuple[pd.Series, pd.Series]:
-    """ADR 0003: carimbo :30 (meio da hora, local UTC-3) -> início da hora em UTC."""
-    if not (carimbos.dt.minute == 30).all():
-        raise FormatoDesconhecido("carimbos fora do minuto :30")
-    inicio = (carimbos - pd.Timedelta(minutes=30)).dt.tz_localize(FUSO_LOCAL).dt.tz_convert("UTC")
+def converter_unidades(df: pd.DataFrame, referencia: dict[str, str]) -> pd.DataFrame:
+    """ADR 0008: leva cada parâmetro à unidade do projeto; as sentinelas ficam como vieram."""
+    destino = df["parametro"].map(referencia)
+    df = df.copy()
+    for (parametro, de, para), fator in FATORES.items():
+        linhas = (df["parametro"] == parametro) & (df["unidade"] == de) & (destino == para)
+        medidas = linhas & ~df["valor_bruto"].isin(SENTINELAS)
+        df.loc[medidas, ["valor_bruto", "valor_validado"]] *= fator
+        df.loc[linhas, "unidade"] = para
+    erradas = df.loc[df["unidade"] != destino, ["parametro", "unidade"]].drop_duplicates()
+    if len(erradas):
+        raise FormatoDesconhecido(f"unidades sem conversão definida: {erradas.values.tolist()}")
+    return df
+
+
+def converter_horario(carimbos: pd.Series, minuto: int = 30) -> tuple[pd.Series, pd.Series]:
+    """ADR 0003: carimbo local (UTC-3) -> início da hora em UTC.
+
+    O carimbo :30 (planilhas com Flag) marca o meio da hora; o :00 (Multi-Estação), o início.
+    """
+    if not (carimbos.dt.minute == minuto).all():
+        raise FormatoDesconhecido(f"carimbos fora do minuto :{minuto:02d}")
+    inicio = (carimbos - pd.Timedelta(minutes=minuto)).dt.tz_localize(FUSO_LOCAL).dt.tz_convert("UTC")
     data_local = inicio.dt.tz_convert(FUSO_LOCAL).dt.date
     return inicio, data_local
 
@@ -232,6 +261,8 @@ def ler_ramqar(caminho: Path, grade: list[list] | None = None,
     caminho = Path(caminho)
     grade = ler_grade(caminho) if grade is None else grade
     classes = carregar_classes_flag() if classes is None else classes
+    if grade and grade[0] and _texto(grade[0][0]).startswith(TITULO_MULTIESTACAO):
+        return _finalizar(_ler_multiestacao(grade), classes, minuto=0, arquivo=caminho.name)
     nomes = carregar_nomes_parametro() if nomes is None else nomes
     unidades = carregar_unidades() if unidades is None else unidades
 
@@ -269,7 +300,11 @@ def ler_ramqar(caminho: Path, grade: list[list] | None = None,
 
     escolhidas = [_escolher_coluna(k, ps, unidades) for k, ps in partes.items()]
     escolhidas = [p for p in escolhidas if not p["valor_bruto"].isna().all() or not p["flag"].isna().all()]
-    df = pd.concat(escolhidas, ignore_index=True)
+    return _finalizar(pd.concat(escolhidas, ignore_index=True), classes, minuto=30, arquivo=caminho.name)
+
+
+def _finalizar(df: pd.DataFrame, classes: dict, minuto: int, arquivo: str) -> pd.DataFrame:
+    """Passos comuns aos dois formatos: vazios, validade, unidade e horário."""
     df = df[df["carimbo"].notna()]
     vazio_valor = df["valor_bruto"].isna() | (df["valor_bruto"].astype(str).str.strip() == "")
     vazio_flag = df["flag"].isna() | (df["flag"].astype(str).str.strip() == "")
@@ -277,18 +312,65 @@ def ler_ramqar(caminho: Path, grade: list[list] | None = None,
     df["carimbo"] = pd.to_datetime(df["carimbo"])
 
     df = aplicar_regras(df, classes)
-    df["hora_inicio_utc"], df["data_local"] = converter_horario(df["carimbo"])
+    df = converter_unidades(df, carregar_unidades(coluna="unidade"))
+    df["hora_inicio_utc"], df["data_local"] = converter_horario(df["carimbo"], minuto)
     df["fonte"], df["origem"] = "ramqar", "validado"
-    df["arquivo_origem"] = caminho.name
+    df["arquivo_origem"] = arquivo
     df["carregado_em"] = pd.Timestamp.now(tz="UTC")
     return df[COLUNAS_SILVER].reset_index(drop=True)
+
+
+def _ler_multiestacao(grade: list[list], nomes: dict | None = None) -> pd.DataFrame:
+    """Formato novo: título; estação; "parâmetro (unidade)" e "Status parâmetro"; dados."""
+    nomes = carregar_nomes_multiestacao() if nomes is None else nomes
+    if len(grade) < 4:
+        raise FormatoDesconhecido("planilha Multi-Estação sem dados")
+    largura = max(len(l) for l in grade[1:3])
+    estacoes = _preencher(list(grade[1]) + [None] * (largura - len(grade[1])))
+    rotulos = [_texto(c) for c in grade[2]] + [""] * (largura - len(grade[2]) + 1)
+    dados = [l for l in grade[3:] if l and any(c not in (None, "") for c in l)]
+    carimbos = pd.Series([converter_data(l[0]) for l in dados])
+    fora = carimbos.notna() & (pd.to_datetime(carimbos).dt.minute != 0)
+    if fora.any():
+        log.warning("linhas fora da hora cheia, descartadas: %s", carimbos[fora].astype(str).tolist())
+        carimbos = carimbos.where(~fora)
+
+    def coluna(j):  # "-" é o vazio deste formato
+        valores = (l[j] if j < len(l) else None for l in dados)
+        return [None if _texto(v) == "-" else v for v in valores]
+
+    partes, desconhecidos, vistos = [], set(), set()
+    for j in range(1, largura):
+        if not rotulos[j] or rotulos[j].startswith("Status"):
+            continue
+        m = re.fullmatch(r"(.+?) \((.+)\)", rotulos[j])
+        if not m or not rotulos[j + 1].startswith("Status"):
+            raise FormatoDesconhecido(f"coluna {j}: '{rotulos[j]}' sem unidade ou sem Status ao lado")
+        if m.groups() not in nomes:
+            desconhecidos.add(rotulos[j])
+            continue
+        parametro = nomes[m.groups()]
+        if parametro is None:
+            continue
+        estacao = codigo_estacao(estacoes[j])
+        if (estacao, parametro) in vistos:
+            raise FormatoDesconhecido(f"{estacao}, {parametro}: mais de uma coluna")
+        vistos.add((estacao, parametro))
+        partes.append(pd.DataFrame({
+            "id_estacao": estacao, "parametro": parametro,
+            "unidade": UNIDADES_MULTIESTACAO.get(m.group(2), m.group(2)),
+            "carimbo": carimbos, "valor_bruto": coluna(j), "flag": coluna(j + 1),
+        }))
+    if desconhecidos:
+        raise FormatoDesconhecido(f"colunas sem código em data/referencia: {sorted(desconhecidos)}")
+    return pd.concat(partes, ignore_index=True)
 
 
 def _escolher_coluna(chave: tuple, partes: list[pd.DataFrame], unidades: dict) -> pd.DataFrame:
     """Uma coluna por estação e parâmetro.
 
-    - Mantém a coluna na unidade de referência (ex.: CO em µg/m³ e não a cópia
-      calculada em ppm do 1º semestre de 2025).
+    - Mantém a coluna na unidade original das planilhas (CO em µg/m³, e não a cópia
+      em ppm do 1º semestre de 2025, que é calculada e perde as flags inválidas).
     - Colunas repetidas com conteúdo idêntico (blocos copiados em 2017) viram uma só.
     - Qualquer outra repetição é erro: exige decisão.
     """
