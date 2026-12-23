@@ -59,7 +59,9 @@ O envio copia, mas não libera espaço no computador do PO. `src/nuvem/copia_loc
 - **A silver se recusa a ser refeita** quando faltam originais do manifesto. A do SIH é refeita por inteiro, e meses ausentes se perderiam; a da RAMQAr aceita `--parcial`, porque cada planilha tem arquivo próprio.
 - **O download do SIH e a carga da RAMQAr** consultam o manifesto quando o original não está na pasta: o primeiro não baixa de novo o que já está no Azure, e a segunda não recarrega o banco inteiro.
 
-Com a cópia local liberada, o Azure passa a ser o único lugar com todos os originais. As defesas são a exclusão reversível de blobs, o manifesto no Git e a possibilidade de baixar de novo da fonte (menos a planilha de flags, recebida por e-mail).
+Com a cópia local liberada, o Azure passa a ser o único lugar com todos os originais. As defesas são a exclusão reversível de blobs e de contêineres (**30 dias**, ajustada pelo PO em 23/12/2026; o padrão era 7), o manifesto no Git e a possibilidade de baixar de novo da fonte (menos a planilha de flags, recebida por e-mail).
+
+Conferido em 23/12/2026, na máquina do PO: o ensaio listou 255 arquivos (790,6 MB), e a fonte `rmps` foi conferida no Azure, liberada e trazida de volta.
 
 ## Consequências
 
