@@ -31,3 +31,15 @@ def test_unidade_do_padrao_e_a_da_silver():
     silver = ramqar.carregar_unidades(coluna="unidade")
     for _, p in PADROES[PADROES["parametro"] != "PS"].iterrows():
         assert p["unidade"] == silver[p["parametro"]], p["parametro"]
+
+
+def test_niveis_criticos_crescem_e_nao_ficam_abaixo_do_padrao_vigente():
+    niveis = pd.read_csv("data/referencia/niveis_episodios_criticos.csv")
+    tabela = niveis.pivot(index=["parametro", "media"], columns="nivel", values="valor")
+    assert len(tabela) == 6 and tabela.notna().all().all()
+    assert (tabela["atencao"] < tabela["alerta"]).all() and (tabela["alerta"] < tabela["emergencia"]).all()
+    v = vigentes("2026-12-23")
+    padrao = v[v["norma"] == "CONAMA 506/2024"].set_index(["parametro", "media"])["valor"]
+    assert (tabela["atencao"] >= padrao.reindex(tabela.index)).all()
+    silver = ramqar.carregar_unidades(coluna="unidade")
+    assert (niveis["unidade"] == niveis["parametro"].map(silver)).all()

@@ -43,7 +43,22 @@ O que as normas dizem (consultadas em 23/12/2026):
 
 Os números do Anexo I da Conama foram conferidos na Tabela 5 do [relatório anual do MMA de 2025](https://www.gov.br/mma/pt-br/centrais-de-conteudo/publicacoes/qualidade-ambiental-e-meio-ambiente-urbano/relatorio-anual-qualidade-do-ar-2025.pdf), porque a cópia da resolução consultada não traz a tabela. Os do estado vêm de uma cópia do decreto; o texto por extenso de alguns valores do PTS anual não bate com os algarismos, e valem aqui os algarismos.
 
-**Fora da tabela, por enquanto:** os níveis de atenção, alerta e emergência. A [Conama 518/2026](https://www.lex.com.br/resolucao-conama-no-518-de-6-de-novembro-de-2026/), publicada em 12/11/2026, fixou valores novos e revogou a Conama 491/2018; o anexo ainda não foi obtido em texto. Também ficam fora os padrões anteriores a jul/2024.
+### Níveis de episódio crítico (Conama 518/2026)
+
+A [Conama 518/2026](https://www.lex.com.br/resolucao-conama-no-518-de-6-de-novembro-de-2026/), em vigor desde 12/11/2026, revogou a Conama 491/2018 e fixou novos níveis. Estão em [`data/referencia/niveis_episodios_criticos.csv`](../../data/referencia/niveis_episodios_criticos.csv), transcritos do Anexo I, cuja imagem o PO forneceu em 23/12/2026:
+
+| Nível | MP10 (24 h) | MP2,5 (24 h) | O₃ (8 h) | CO (8 h) | NO₂ (1 h) | SO₂ (24 h) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Atenção | 100 | 50 | 130 | 11 ppm | 260 | 125 |
+| Alerta | 200 | 105 | 190 | 13 ppm | 600 | 200 |
+| Emergência | 300 | 150 | 250 | 17 ppm | 1.000 | 315 |
+
+Em µg/m³, menos o CO. Dois cuidados para os painéis:
+
+- **Passar do valor não é o mesmo que haver um episódio declarado.** A declaração cabe ao órgão ambiental e depende também da previsão de permanência das emissões e de tempo desfavorável à dispersão nas 24 horas seguintes. O painel deve dizer "acima do valor de atenção", nunca "estado de atenção", sem a declaração oficial.
+- **Para MP10, MP2,5 e O₃, a atenção coincide com o padrão vigente (PI-2)**; para NO₂ e SO₂, é igual ao antigo PI-1; para o CO, fica acima do padrão. Nos três primeiros, uma linha só representa os dois limites.
+
+**Fora das tabelas:** os padrões anteriores a jul/2024 e os níveis críticos anteriores a 12/11/2026.
 
 ## Erros de escala do CO em µg/m³ (planilha de 01/01 a 31/10/2026)
 
@@ -56,6 +71,6 @@ A coluna em ppm é contínua nesses períodos (na RGV4, mediana mensal de 0,18 a
 
 ## Consequências
 
-- O banco precisa de uma migração, uma única vez: [`sql/02_co_em_ppm.sql`](../../sql/02_co_em_ppm.sql) converte os valores e a unidade da `dim_variavel`. Sem ela, a carga para com aviso.
+- O banco precisa de uma migração, uma única vez: [`sql/02_co_em_ppm.sql`](../../sql/02_co_em_ppm.sql) converte os valores e a unidade da `dim_variavel`. Sem ela, a carga para com aviso. No banco do PO (23/12/2026), converteu 978.853 linhas; em 2005, 2007, 2024 e 2026, contagem, soma e máximo do CO ficaram iguais aos da silver.
 - Quem compara com relatórios antigos em µg/m³ precisa multiplicar por 1.145,6.
 - Quando mudar a etapa ou a norma, muda-se a tabela, não o código.
