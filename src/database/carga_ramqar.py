@@ -28,6 +28,7 @@ import pyarrow.csv as pacsv
 import pyarrow.parquet as pq
 
 from src.database.conexao import conectar
+from src.nuvem.bronze_azure import ler_manifesto
 
 log = logging.getLogger(__name__)
 
@@ -98,6 +99,15 @@ def sha256(caminhos: list[Path]) -> str:
             for bloco in iter(lambda: f.read(1 << 20), b""):
                 h.update(bloco)
     return h.hexdigest()
+
+
+def sha_do_original(arquivo: str, partes: list[Path], bronze: Path, manifesto: dict) -> tuple[str, str]:
+    """(SHA-256, de onde veio): da planilha local; se ela só está no Azure, do manifesto; senão, da silver."""
+    if (bronze / arquivo).exists():
+        return sha256([bronze / arquivo]), "bronze"
+    if registro := manifesto.get(f"ramqar/rgv/{arquivo}"):
+        return registro["sha256"], "bronze"
+    return sha256(partes), "silver"
 
 
 def para_csv(tabela: pa.Table) -> bytes:
@@ -219,8 +229,7 @@ def carregar_arquivo(conn: psycopg.Connection, partes: list[Path], bronze: Path 
         raise ErroDeCarga(f"{partes[0].name}: esperava um arquivo de origem, achei {origens}")
     arquivo = origens[0]
 
-    original = bronze / arquivo
-    hash_, hash_de = (sha256([original]), "bronze") if original.exists() else (sha256(partes), "silver")
+    hash_, hash_de = sha_do_original(arquivo, partes, bronze, ler_manifesto())
     if not forcar and ja_carregado(conn, arquivo, hash_):
         log.info("%s: já carregado com o mesmo SHA-256, pulado", arquivo)
         return None

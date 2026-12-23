@@ -1,8 +1,9 @@
 """Baixa as internações do SIH/SUS (arquivos RD, AIH reduzida) do FTP do DATASUS.
 
 Um arquivo por UF e mês: RD + UF + aamm + .dbc. Grava em data/bronze/datasus/sih/
-exatamente como recebido. Idempotente: pula o que já tem o mesmo tamanho do servidor
-e baixa de novo o que o DATASUS republicou com outro tamanho.
+exatamente como recebido. Idempotente: pula o que já tem o mesmo tamanho do servidor,
+na pasta ou no Azure (pelo manifesto), e baixa de novo o que o DATASUS republicou com outro
+tamanho.
 
 Uso: python -m src.ingestion.sih            (todos os meses do ES)
      python -m src.ingestion.sih --listar   (só compara, sem baixar)
@@ -19,6 +20,7 @@ import time
 from pathlib import Path
 
 from src.ingestion.dbc import dbc_para_dbf
+from src.nuvem.bronze_azure import ler_manifesto
 
 log = logging.getLogger(__name__)
 
@@ -67,7 +69,7 @@ def baixar(ftp, nome: str, tamanho: int, destino: Path) -> None:
 
 
 def sincronizar(nomes: list[str], destino: Path = DESTINO, so_listar: bool = False,
-                abrir=conectar, espera: float = 5) -> tuple[int, int, list[str]]:
+                abrir=conectar, espera: float = 5, na_nuvem: dict[str, int] | None = None) -> tuple[int, int, list[str]]:
     """Traz o que falta ou mudou. Devolve (baixados ou a baixar, iguais, falhas)."""
     novos = iguais = 0
     falhas: list[str] = []
@@ -79,7 +81,8 @@ def sincronizar(nomes: list[str], destino: Path = DESTINO, so_listar: bool = Fal
                     ftp = abrir()
                 tamanho = ftp.size(nome)
                 local = destino / nome
-                if local.exists() and local.stat().st_size == tamanho:
+                conhecido = local.stat().st_size if local.exists() else (na_nuvem or {}).get(nome)
+                if conhecido == tamanho:
                     iguais += 1
                     break
                 if not so_listar:
@@ -101,6 +104,11 @@ def sincronizar(nomes: list[str], destino: Path = DESTINO, so_listar: bool = Fal
     return novos, iguais, falhas
 
 
+def tamanhos_na_nuvem() -> dict[str, int]:
+    """Tamanho de cada arquivo do SIH já guardado no Azure, pelo manifesto."""
+    return {Path(c).name: int(l["bytes"]) for c, l in ler_manifesto().items() if c.startswith("datasus/sih/")}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--listar", action="store_true", help="só compara com o servidor, sem baixar")
@@ -114,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     log.info("%s arquivos no DATASUS; meses faltando na série: %s", len(nomes),
              ", ".join(meses_faltando(nomes)) or "nenhum")
     nomes = [n for n in nomes if args.filtro.upper() in n.upper()]
-    novos, iguais, falhas = sincronizar(nomes, so_listar=args.listar)
+    novos, iguais, falhas = sincronizar(nomes, so_listar=args.listar, na_nuvem=tamanhos_na_nuvem())
     total = sum(f.stat().st_size for f in DESTINO.glob("*.dbc")) / 1e6
     log.info("%s %s, %s já estavam iguais, %s falharam; %.1f MB na pasta", novos,
              "a baixar" if args.listar else "baixados", iguais, len(falhas), total)
