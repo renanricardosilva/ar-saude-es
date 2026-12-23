@@ -29,7 +29,7 @@ Uma linha por estação, parâmetro e hora. Vale para as fontes horárias: RAMQA
 | `origem` | texto | `validado` (RAMQAr) ou `preliminar` (API do IQAr) |
 | `id_estacao` | texto | Código padronizado da estação, por exemplo `RGV1` |
 | `parametro` | texto | Código padronizado do parâmetro, por exemplo `MP10` |
-| `unidade` | texto | Unidade como vem da fonte, por exemplo `µg/m³` |
+| `unidade` | texto | Unidade oficial do parâmetro (ADR 0008): `µg/m³` para os poluentes, `ppm` para o CO |
 | `hora_inicio_utc` | data e hora com fuso | Início do intervalo de uma hora, em UTC |
 | `data_local` | data | Data de `hora_inicio_utc` em UTC−3 |
 | `valor_bruto` | número | ADR 0002 |
@@ -78,7 +78,17 @@ Se o carimbo `HH:30` marca o meio da hora, o centro da curva diária de radiaç�
 
 Se o carimbo marcasse o início da hora, o desvio ficaria perto de +30 min; se marcasse o fim, perto de −30 min. **A hipótese do meio da hora se confirma para as planilhas com carimbo `:30`.** O mesmo teste mostra que não há deslocamento de uma hora em nenhum dos períodos, o que confirma a hora padrão (sem horário de verão). Nuvens à tarde, comuns no litoral, puxam o centro da curva um pouco para a manhã, o que explica desvios negativos pequenos.
 
-O formato novo das planilhas (carimbo `:00`, desde julho de 2025, #38) e a API do IQAr continuam como hipótese, a confirmar na #35.
+#### Formato novo, carimbo `:00` (23/12/2026)
+
+Nas planilhas "Multi-Estação" (desde julho de 2025), o carimbo é `HH:00`. O mesmo teste, com o carimbo tratado como **início** da hora:
+
+| Período | Dias × estações | Desvio do centro da curva em relação ao meio-dia solar (mediana) |
+| :--- | ---: | ---: |
+| 2º semestre de 2025 | 207 | −4 min |
+| jan–out/2026 | 479 | −2 min |
+| 1º semestre de 2025 (formato antigo, `:30`), para comparar | 384 | −3 min |
+
+Se o `:00` marcasse o fim da hora, o desvio ficaria perto de −60 min. **O `:00` marca o início da hora**, e `hora_inicio_utc` é o próprio carimbo convertido de UTC−3 para UTC. A API do IQAr continua como hipótese, a confirmar na #35.
 
 ### 3. Preliminar e validado
 

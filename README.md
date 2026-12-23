@@ -8,8 +8,8 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a jun/2025) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; testes e integração contínua, com banco de teste.
-> **Próximo passo:** planilhas da RAMQAr no formato novo (desde jul/2025) e série diária por poluente (camada gold).
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; testes e integração contínua, com banco de teste.
+> **Próximo passo:** séries diárias por poluente e de internações (camada gold).
 
 ## Pergunta que a base vai responder
 
@@ -107,7 +107,7 @@ Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/med
 python -m src.transform.ramqar
 ```
 
-O leitor identifica o formato pelo conteúdo, não pelo nome do arquivo, e recusa com aviso as planilhas do formato novo (desde julho de 2025), que terão leitor próprio.
+O leitor identifica o formato pelo conteúdo, não pelo nome do arquivo, e cobre os dois formatos do IEMA: o de coluna `Flag` (2001 a jun/2025) e o "Multi-Estação" (desde jul/2025). As concentrações ficam nas unidades oficiais: µg/m³, e ppm para o CO ([ADR 0008](docs/decisoes/0008-unidades-e-padroes-oficiais.md)).
 
 Baixar as internações do SIH/SUS do ES (jan/2008 em diante, cerca de 350 MB) e gravar a silver em `data/silver/internacao/` ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)). O download pula o que já está na pasta e retoma se a conexão cair:
 
@@ -127,6 +127,12 @@ psql -U postgres -d ambiental_es -f sql/01_esquema_ar.sql
 
 ```powershell
 python -m src.database.carga_ramqar
+```
+
+Quem carregou o banco antes de 23/12/2026 precisa converter o CO para ppm, uma única vez, antes da próxima carga:
+
+```powershell
+psql -U postgres -d ambiental_es -f sql/02_co_em_ppm.sql
 ```
 
 A carga cadastra as estações e os parâmetros e carrega cada planilha de origem numa transação. É idempotente: rodar de novo pula os arquivos já carregados (mesmo SHA-256) e não duplica nada; `--forcar` recarrega, e `--filtro 2024` carrega só os arquivos com "2024" no nome. A carga completa (13.258.881 linhas, de 2001 a jun/2025) levou 14 minutos e ocupa 1,6 GB com os índices (medido em 18/12/2026).
@@ -157,12 +163,13 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0005: Banco compartilhado com o chuva-es](docs/decisoes/0005-banco-compartilhado-com-o-chuva-es.md)
 - [ADR 0006: Bronze na nuvem](docs/decisoes/0006-nuvem-para-a-bronze.md)
 - [ADR 0007: Silver de internações do SIH/SUS](docs/decisoes/0007-silver-de-internacoes.md)
+- [ADR 0008: Unidades e padrões oficiais de qualidade do ar](docs/decisoes/0008-unidades-e-padroes-oficiais.md)
 
 ## Limitações conhecidas
 
 - A cobertura varia muito entre estações e poluentes. Em 2024, algumas estações da Grande Vitória não têm nenhum dado válido de material particulado.
 - A API do IQAr traz um único poluente por estação (o que define o índice) e dado preliminar, sujeito a correção na publicação validada.
-- O formato dos arquivos da RAMQAr muda ao longo dos anos (`.xls` até 2017, páginas web em 2018 e 2019, divisão por semestre em 2025).
+- O formato dos arquivos da RAMQAr muda ao longo dos anos (`.xls` até 2017, páginas web em 2018 e 2019, divisão por semestre e formato novo em 2025).
 - O SIH cobre apenas internações pelo SUS, em hospitais do ES, e informa o município de residência, não a localização exata.
 - Hospitais entram e saem da base do SIH ao longo dos anos; o caso mais forte é o de fevereiro de 2013 ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)).
 - As internações dos três últimos meses da série ainda estão incompletas (`mes_incompleto`).

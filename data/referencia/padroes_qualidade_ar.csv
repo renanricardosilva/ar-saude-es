@@ -1,0 +1,59 @@
+norma,parametro,media,estatistica,etapa,valor,unidade,inicio,fim,observacao
+CONAMA 506/2024,MP10,24h,media_24h,PI-1,120,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,MP10,24h,media_24h,PI-2,100,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,MP10,24h,media_24h,PI-3,75,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,MP10,24h,media_24h,PI-4,50,µg/m³,2044-01-01,,
+CONAMA 506/2024,MP10,24h,media_24h,PF,45,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,MP10,anual,media_aritmetica,PI-1,40,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,MP10,anual,media_aritmetica,PI-2,35,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,MP10,anual,media_aritmetica,PI-3,30,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,MP10,anual,media_aritmetica,PI-4,20,µg/m³,2044-01-01,,
+CONAMA 506/2024,MP10,anual,media_aritmetica,PF,15,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,MP2_5,24h,media_24h,PI-1,60,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,MP2_5,24h,media_24h,PI-2,50,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,MP2_5,24h,media_24h,PI-3,37,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,MP2_5,24h,media_24h,PI-4,25,µg/m³,2044-01-01,,
+CONAMA 506/2024,MP2_5,24h,media_24h,PF,15,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,MP2_5,anual,media_aritmetica,PI-1,20,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,MP2_5,anual,media_aritmetica,PI-2,17,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,MP2_5,anual,media_aritmetica,PI-3,15,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,MP2_5,anual,media_aritmetica,PI-4,10,µg/m³,2044-01-01,,
+CONAMA 506/2024,MP2_5,anual,media_aritmetica,PF,5,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,SO2,24h,media_24h,PI-1,125,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,SO2,24h,media_24h,PI-2,50,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,SO2,24h,media_24h,PI-3,40,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,SO2,24h,media_24h,PI-4,40,µg/m³,2044-01-01,,
+CONAMA 506/2024,SO2,24h,media_24h,PF,40,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,SO2,anual,media_aritmetica,PI-1,40,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,SO2,anual,media_aritmetica,PI-2,30,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,SO2,anual,media_aritmetica,PI-3,20,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,SO2,anual,media_aritmetica,PI-4,20,µg/m³,2044-01-01,,
+CONAMA 506/2024,SO2,anual,media_aritmetica,PF,20,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,NO2,1h,maxima_horaria_do_dia,PI-1,260,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,NO2,1h,maxima_horaria_do_dia,PI-2,240,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,NO2,1h,maxima_horaria_do_dia,PI-3,220,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,NO2,1h,maxima_horaria_do_dia,PI-4,200,µg/m³,2044-01-01,,
+CONAMA 506/2024,NO2,1h,maxima_horaria_do_dia,PF,200,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,NO2,anual,media_aritmetica,PI-1,60,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,NO2,anual,media_aritmetica,PI-2,50,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,NO2,anual,media_aritmetica,PI-3,45,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,NO2,anual,media_aritmetica,PI-4,40,µg/m³,2044-01-01,,
+CONAMA 506/2024,NO2,anual,media_aritmetica,PF,10,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,O3,8h,maxima_media_movel_8h_do_dia,PI-1,140,µg/m³,2024-07-09,2024-12-31,
+CONAMA 506/2024,O3,8h,maxima_media_movel_8h_do_dia,PI-2,130,µg/m³,2025-01-01,2032-12-31,
+CONAMA 506/2024,O3,8h,maxima_media_movel_8h_do_dia,PI-3,120,µg/m³,2033-01-01,2043-12-31,
+CONAMA 506/2024,O3,8h,maxima_media_movel_8h_do_dia,PI-4,100,µg/m³,2044-01-01,,
+CONAMA 506/2024,O3,8h,maxima_media_movel_8h_do_dia,PF,100,µg/m³,,,Data de início a definir pelo Conama
+CONAMA 506/2024,CO,8h,maxima_media_movel_8h_do_dia,PF,9,ppm,2024-07-09,,Vale desde a publicação
+CONAMA 506/2024,PTS,24h,media_24h,PF,240,µg/m³,2024-07-09,,Vale desde a publicação; o estado é mais restritivo
+CONAMA 506/2024,PTS,anual,media_geometrica,PF,80,µg/m³,2024-07-09,,Vale desde a publicação; o estado é mais restritivo
+Decreto ES 6.076-R/2025,PTS,24h,media_24h,PI-2,170,µg/m³,2025-06-12,2032-12-31,Parâmetro auxiliar
+Decreto ES 6.076-R/2025,PTS,24h,media_24h,PI-3,160,µg/m³,2033-01-01,2043-12-31,Parâmetro auxiliar
+Decreto ES 6.076-R/2025,PTS,24h,media_24h,PI-4,150,µg/m³,2044-01-01,,Parâmetro auxiliar
+Decreto ES 6.076-R/2025,PTS,anual,media_geometrica,PI-2,63,µg/m³,2025-06-12,2032-12-31,Parâmetro auxiliar
+Decreto ES 6.076-R/2025,PTS,anual,media_geometrica,PI-3,62,µg/m³,2033-01-01,2043-12-31,Parâmetro auxiliar
+Decreto ES 6.076-R/2025,PTS,anual,media_geometrica,PI-4,60,µg/m³,2044-01-01,,Parâmetro auxiliar
+Decreto ES 6.076-R/2025,PS,30 dias,deposicao_30_dias,PI-2,10,g/m²/30 dias,2025-06-12,2032-12-31,
+Decreto ES 6.076-R/2025,PS,30 dias,deposicao_30_dias,PI-3,8,g/m²/30 dias,2033-01-01,2043-12-31,
+Decreto ES 6.076-R/2025,PS,30 dias,deposicao_30_dias,PI-4,6,g/m²/30 dias,2044-01-01,,
+Decreto ES 6.076-R/2025,PS,30 dias,deposicao_30_dias,PF,5,g/m²/30 dias,,,Data de início a definir pelo Conama

@@ -61,7 +61,20 @@ Os 27 arquivos de 2001 a out/2026 foram baixados pelo PO em 17/12/2026 para `dat
 | 2022 | `.xlsx` | 8 linhas | :30 | `RAMQAr 2 - Carapina` | `Flag` |
 | 2º sem. 2025, 2026 | `.xlsx` | **formato novo** "Multi-Estação", 3 linhas | texto, minuto **:00** | `EMQAr - RGV1 - Laranjeiras` | colunas `Status` |
 
-O formato novo tem leitor próprio na issue #38. As demais planilhas são lidas por `src/transform/ramqar.py` (#18), que localiza o cabeçalho pela primeira célula `Flag`, e não por número de linha nem por nome de arquivo.
+Todas são lidas por `src/transform/ramqar.py`. Nas planilhas com `Flag` (#18), o cabeçalho é localizado pela primeira célula `Flag`; o formato novo (#38) é reconhecido pelo título. Nada depende do nome do arquivo.
+
+Particularidades do formato novo (conferidas em 23/12/2026, de 01/07/2025 a 31/10/2026):
+
+- **Sem horas faltando:** 4.416 horas em 2025 e 7.296 em 2026, 8 estações. A RGV10 não aparece mais.
+- **Unidades:** os nomes e as unidades de cada coluna estão em [`data/referencia/parametros_multiestacao.csv`](../data/referencia/parametros_multiestacao.csv). Em 2025, a direção do vento está rotulada "(Y/N)", mas os valores são graus.
+- **CO e RGV9:** colunas repetidas em duas unidades; a escolha e os erros de escala do CO de 2026 estão no [ADR 0008](decisoes/0008-unidades-e-padroes-oficiais.md).
+- **Vazio é `-`** no valor e no status (5.475 vezes); não informa nada e fica de fora.
+- **Linha fora da hora:** 31/07/2026 às 09:37, descartada com aviso.
+- **−9999 com status `VI`** (válido) em um valor de O₃ da RGV1, em 2026: tratado como sentinela, inválido.
+- **Status `7`** em um valor de MP10 da RGV5 (05/01/2026 às 12h): fora da legenda, inválido.
+- **Negativos pequenos com status válido:** 104, contando todas as colunas (por exemplo, NO de −0,5 µg/m³). Ficam como publicados.
+- **Velocidade e direção do vento:** o formato novo não diz se são escalares ou vetoriais. **Hipótese:** escalares.
+- **A investigar com o IEMA:** o SO₂ da RGV9 cai de uma mediana mensal de 21 a 22 µg/m³ (out/2025 a mar/2026) para cerca de 5 a partir de abril de 2026. Mantido como publicado, por decisão do PO, que vai apurar.
 
 Particularidades encontradas ao ler os 25 arquivos da família antiga:
 
@@ -70,7 +83,7 @@ Particularidades encontradas ao ler os 25 arquivos da família antiga:
 - **Variações de nome:** "Hidrocarbonetos Não-Metano" e "Partículas Respiráveis (< 2,5µm)". Todas estão em [`data/referencia/parametros_nomes.csv`](../data/referencia/parametros_nomes.csv).
 - **"Indíce de Qualidade do Ar"** aparece em um arquivo como coluna: é índice calculado, não medição, e fica de fora.
 - **2017 tem blocos repetidos:** as colunas das estações RGV4 e RGV6 aparecem duas vezes, com conteúdo idêntico; o leitor mantém uma cópia.
-- **1º semestre de 2025:** o CO aparece em µg/m³ e numa cópia calculada em ppm (flag VC); o leitor mantém a unidade de referência.
+- **1º semestre de 2025:** o CO aparece em µg/m³ e numa cópia calculada em ppm (flag VC). O leitor usa a de µg/m³, que tem as flags originais, e converte para ppm ([ADR 0008](decisoes/0008-unidades-e-padroes-oficiais.md)).
 - **2022:** todas as 17.514 horas de MP2,5 estão com flag IF (instrumento com defeito); não há MP2,5 válido no ano.
 - **Fim das estações desativadas:** a RGV7 não tem nenhum valor válido depois de 30/10/2021, embora o relatório anual de 2024 diga que ela foi desativada "durante 2024"; a RGV10 tem valores válidos até 18/03/2025 (conferido no banco em 18/12/2026).
 - **Horas faltando:** 2 em 2004 (05/04 às 12h e 17/06 às 16h), 1 em 2019 (20/10 às 00h) e as 10 primeiras de 2024.

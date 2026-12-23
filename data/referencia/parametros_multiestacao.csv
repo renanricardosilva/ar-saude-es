@@ -1,0 +1,30 @@
+nome_original,unidade_original,parametro,observacao
+PM10,ug/m3,MP10,
+PM25,ug/m3,MP2_5,
+PTS,ug/m3,PTS,
+SO2,ug/m3,SO2,
+SO2_ug/m3,ug/m3,SO2,RGV9: a mesma medição da coluna em ppb
+SO2,ppb,,RGV9: usada a coluna em µg/m³
+NO2,ug/m3,NO2,
+NO2_ug/m3,ug/m3,NO2,RGV9: a mesma medição da coluna em ppb
+NO2,ppb,,RGV9: usada a coluna em µg/m³
+NO,ug/m3,NO,
+NO_ug/m3,ug/m3,NO,RGV9: a mesma medição da coluna em ppb
+NO,ppb,,RGV9: usada a coluna em µg/m³
+NOX,ug/m3,NOX,
+NOx_ug/m3,ug/m3,NOX,RGV9: soma de NO e NO2 em µg/m³
+NOX,ppb,,RGV9: usada a coluna em µg/m³
+CO_ppm,ppm,CO,Unidade oficial do CO (ADR 0008)
+CO,µg/m³,,Só em 2026; com erros de escala em ago-out/2026 (ADR 0008)
+O3,ug/m3,O3,
+TempAr,C°,TEMP,
+RH,%,UR,
+RH,%RH,UR,
+Rain,mm,PRECIP,
+Press_Ar,mb,PRESSAO,
+Press_Ar,mbar,PRESSAO,
+Radiação,watt/m2,RAD_SOLAR,
+VelVento,m/s,VV_ESC,Hipótese: velocidade escalar
+DirVento,graus,DV_ESC,Hipótese: direção escalar
+DirVento,°,DV_ESC,Hipótese: direção escalar
+DirVento,Y/N,DV_ESC,Rótulo errado de 2025: os valores são graus (0 a 360)
