@@ -1,14 +1,15 @@
 # ADR 0010: Silver da rede manual de poeira sedimentável (RMPS)
 
-- **Status:** Proposto (as decisões 1 e 2 aguardam o PO)
+- **Status:** Aceito
 - **Data:** 24/12/2026
+- **Decisões de:** Renan Ricardo Silva (PO): medições com interferência e pontos desativados
 - **Issue:** #20
 
 ## Contexto
 
 A planilha consolidada do IEMA (`rmps_rgv_consolidado.xlsx`, baixada em 17/11/2026; em 24/12/2026 o mês mais recente publicado continuava sendo setembro) traz a deposição mensal em 15 pontos da Grande Vitória, de jan/2009 a set/2026, com 2.061 valores a partir de abr/2009. A situação de cada medição está na **cor da célula**, e o motivo, na aba de ocorrências.
 
-## Decisões a confirmar pelo PO
+## Decisões do PO
 
 1. **Medições com interferência** (obras ou área não pavimentada) ficam válidas e marcadas, como o IEMA as publica. Painéis e análises mostram os dois números: com todas as medições e só com as sem interferência.
 2. **Data de fim dos pontos desativados** = último mês com valor:
@@ -17,9 +18,9 @@ A planilha consolidada do IEMA (`rmps_rgv_consolidado.xlsx`, baixada em 17/11/20
 | :--- | :--- | :--- |
 | PMPS13, Praia do Canto | 2025-03 | Ocorrência "Ponto de monitoramento desativado" em abr/2025 |
 | PMPS14, Carapebus | 2025-05 | A mesma ocorrência, em jun/2025 |
-| PMPS7, Vila Velha Centro | 2022-10 | **Só a ausência de valores** desde então |
-| PMPS12, Jardim da Penha | 2022-03 | **Só a ausência de valores** desde então |
-| PMPS_BC, Banca Cultura (Centro) | 2013-01 | **Só a ausência de valores** desde então |
+| PMPS7, Vila Velha Centro | 2022-10 | Valores param nesse mês; desativação confirmada pelo PO em 24/12/2026 |
+| PMPS12, Jardim da Penha | 2022-03 | Valores param nesse mês; desativação confirmada pelo PO em 24/12/2026 |
+| PMPS_BC, Banca Cultura (Centro) | 2013-01 | Valores param nesse mês; desativação confirmada pelo PO em 24/12/2026 |
 
 ## Decisões técnicas
 
