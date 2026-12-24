@@ -8,8 +8,8 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; testes e integração contínua, com banco de teste.
-> **Próximo passo:** séries diárias por poluente e de internações (camada gold).
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); testes e integração contínua, com banco de teste.
+> **Próximo passo:** análise das defasagens entre poluição e internações.
 
 ## Pergunta que a base vai responder
 
@@ -153,6 +153,14 @@ psql -U postgres -d ambiental_es -f sql/02_co_em_ppm.sql
 
 A carga cadastra as estações e os parâmetros e carrega cada planilha de origem numa transação. É idempotente: rodar de novo pula os arquivos já carregados (mesmo SHA-256) e não duplica nada; `--forcar` recarrega, e `--filtro 2024` carrega só os arquivos com "2024" no nome. A carga completa (13.258.881 linhas, de 2001 a jun/2025) levou 14 minutos e ocupa 1,6 GB com os índices (medido em 18/12/2026).
 
+Montar a camada gold, depois da carga e da silver das internações ([ADR 0009](docs/decisoes/0009-camada-gold-diaria.md)). Recria as séries diárias; se falhar, a versão anterior continua no lugar:
+
+```powershell
+python -m src.database.gold
+```
+
+A tabela principal é a `ar.mv_gold_dia`, com uma linha por dia.
+
 Os testes rodam automaticamente em cada pull request, e a `main` só aceita mudanças com eles verdes.
 
 ## Método de trabalho
@@ -180,6 +188,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0006: Bronze na nuvem](docs/decisoes/0006-nuvem-para-a-bronze.md)
 - [ADR 0007: Silver de internações do SIH/SUS](docs/decisoes/0007-silver-de-internacoes.md)
 - [ADR 0008: Unidades e padrões oficiais de qualidade do ar](docs/decisoes/0008-unidades-e-padroes-oficiais.md)
+- [ADR 0009: Camada gold com as séries diárias](docs/decisoes/0009-camada-gold-diaria.md)
 
 ## Limitações conhecidas
 
