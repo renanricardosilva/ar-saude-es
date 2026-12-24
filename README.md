@@ -8,7 +8,7 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); testes e integração contínua, com banco de teste.
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); testes e integração contínua, com banco de teste.
 > **Próximo passo:** análise das defasagens entre poluição e internações.
 
 ## Pergunta que a base vai responder
@@ -135,6 +135,12 @@ python -m src.ingestion.sih
 python -m src.transform.sih
 ```
 
+Ler a planilha da poeira sedimentável (rede manual) e gravar a silver em `data/silver/deposicao_mensal/` ([ADR 0010](docs/decisoes/0010-silver-da-poeira-sedimentavel.md)):
+
+```powershell
+python -m src.transform.rmps
+```
+
 Carregar a silver no banco. Pré-requisitos: o banco `ambiental_es` do chuva-es criado (com as tabelas e, para ligar as estações aos municípios, a malha municipal, conforme o [README de lá](https://github.com/renanricardosilva/chuva-es#como-executar)) e um arquivo `.env` com a conexão, copiado do [`.env.example`](.env.example) (as mesmas variáveis do chuva-es). Rode um comando de cada vez:
 
 ```powershell
@@ -189,6 +195,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0007: Silver de internações do SIH/SUS](docs/decisoes/0007-silver-de-internacoes.md)
 - [ADR 0008: Unidades e padrões oficiais de qualidade do ar](docs/decisoes/0008-unidades-e-padroes-oficiais.md)
 - [ADR 0009: Camada gold com as séries diárias](docs/decisoes/0009-camada-gold-diaria.md)
+- [ADR 0010: Silver da poeira sedimentável](docs/decisoes/0010-silver-da-poeira-sedimentavel.md)
 
 ## Limitações conhecidas
 

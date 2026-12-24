@@ -178,7 +178,8 @@ O relatório usa nas análises só resultados horários e de 24 horas válidos e
 
 - Página: [Monitoramento manual](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/manual_grafico) → painel da região → ícone de download do painel.
 - Arquivo local: `data/bronze/rmps/rmps_rgv_consolidado.xlsx`, com 4 abas (série histórica, ocorrências, localização das estações e legenda de cores).
-- A qualidade de cada medição está codificada na **cor da célula**, o que exige leitura de formatação (`openpyxl`), e não só de valores (#20).
+- A situação de cada medição está na **cor da célula**; lida por `src/transform/rmps.py`, com as regras e o contrato no [ADR 0010](decisoes/0010-silver-da-poeira-sedimentavel.md).
+- Em 24/12/2026, o PO conferiu a página: o mês mais recente continuava sendo setembro de 2026, o mesmo do arquivo local.
 
 ## 6. SIH/SUS (internações hospitalares)
 
