@@ -33,5 +33,37 @@
 | #23 | 5 | 5 | 40 min | três decisões do PO definiram a série |
 | #20 | 8 | 5 | 20 min | planilha mais regular do que se temia |
 | #46 | 5 | 5 | 10 min | a segunda pasta coube no leitor; o trabalho foi conferir |
+| #43 | 3 | 2 | 10 min | a receita e os documentos ficaram com o assistente; ao PO coube a retrospectiva |
 
-- **Soma das oito issues:** estimado 47, percebido 38, cerca de 5h25 do PO. Nenhuma passou do estimado.
+- **Soma das nove issues:** estimado 50, percebido 40, cerca de 5h35 do PO. Nenhuma passou do estimado.
+
+## Promessas da Sprint 2
+
+- **Calibração com o tempo do PO:** cumprida nas nove issues.
+- **Conferir a referência:** cumprida. Silver e gold foram comparadas com previsões ou com um cálculo independente antes de cada merge.
+- **Quadro:** mantido, com toda issue nova em Todo.
+- **Regra da skill** (critérios de aceite em checkboxes no planejamento): cumprida; entrou na solo-scrumban v2.4.0 e foi usada no planejamento desta sprint.
+
+## O que funcionou
+
+- **A nuvem no projeto:** a bronze saiu do computador do PO sem perda, e a coleta passou a copiar para o Azure sozinha.
+- **Os testes.**
+- **O planejamento e a organização.**
+
+## O que travou
+
+Nada parou a sprint. Pontos de atenção:
+
+- o envio ao Azure estourou o tempo na conexão doméstica (resolvido com blocos de 4 MiB);
+- o formato da credencial do GitHub era diferente do da documentação, o que só apareceu no teste pela branch;
+- o diretório do Senac exige um novo `az login` a cada 12 horas;
+- o assistente não consegue preencher o campo Points do quadro.
+
+## O que aprendi
+
+- **Azure, principalmente:** armazenamento de blobs, identidade gerenciada, papéis e credencial federada.
+
+## Mudanças para a Sprint 4
+
+- **Estimar pelo que o PO decide e confere, e pela incerteza,** já que a execução fica com o assistente. O PO percebeu que os pontos superestimavam o trabalho, sobretudo ao comparar com o tempo gasto. A velocidade da Sprint 4 não será comparável com a das anteriores.
+- **Testar a receita como alguém de fora,** num clone limpo e sem credenciais, em todo fechamento. O assistente faz o teste; não depende de outra pessoa.
