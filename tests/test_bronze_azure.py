@@ -1,5 +1,6 @@
 """Testes do envio da bronze ao Azure (ADR 0006), com um contêiner falso: sem rede."""
 import hashlib
+import os
 
 from src.nuvem import bronze_azure as nuvem
 
@@ -58,6 +59,12 @@ def test_envio_e_idempotente_e_reenvia_o_que_mudou(tmp_path):
     # de novo, sem mudança: nada é enviado e a data do envio é mantida
     assert nuvem.enviar(nuvem.listar_bronze(bronze), conteiner, manifesto) == (0, 2)
     assert manifesto["referencia/flags.xlsx"]["enviado_em_utc"] == primeiro_envio
+
+    # trazer do Azure muda a data do arquivo local, não o conteúdo: a data original fica
+    original = manifesto["referencia/flags.xlsx"]["modificado_em_utc"]
+    os.utime(bronze / "referencia" / "flags.xlsx", (0, 0))
+    nuvem.enviar(nuvem.listar_bronze(bronze), conteiner, manifesto)
+    assert manifesto["referencia/flags.xlsx"]["modificado_em_utc"] == original
 
     # o IEMA republica um arquivo: ele é reenviado, e o manifesto muda de hash
     (bronze / "referencia" / "flags.xlsx").write_bytes(b"flags corrigidas")

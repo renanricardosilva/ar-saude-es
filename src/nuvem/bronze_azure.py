@@ -145,7 +145,11 @@ def enviar(arquivos: list[Arquivo], conteiner, manifesto: dict[str, dict]) -> tu
             enviados += 1
             enviado_em = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             log.info("enviado: %s (%s bytes)", arquivo.caminho, f"{arquivo.bytes:,}".replace(",", "."))
+        anterior = manifesto.get(arquivo.caminho, {})
         manifesto[arquivo.caminho] = linha_do_manifesto(arquivo, enviado_em)
+        if anterior.get("sha256") == arquivo.sha256:
+            # trazer do Azure muda a data do arquivo local; o conteúdo, não
+            manifesto[arquivo.caminho]["modificado_em_utc"] = anterior["modificado_em_utc"]
     return enviados, iguais
 
 

@@ -8,7 +8,7 @@ Como o projeto é conduzido: um Scrum adaptado para uma pessoa, com o GitHub com
 - **Idioma da conversa e dos artefatos** (issues, PRs, commits, documentos, ADRs e retrospectivas): português.
 - **Ambiente:** Windows, PowerShell e VS Code; Python 3.14 num ambiente virtual `.venv`, com todas as dependências fixadas em `requirements.txt` e `requirements-dev.txt`.
 - **Sprint:** seis dias de trabalho, de segunda a sábado; domingo é folga e dia de planejamento.
-- **Modo de operação:** gerente. O assistente faz as alterações nos arquivos do repositório local e no GitHub (issues, quadro, PRs, comentários). O PO faz os commits e o push, cola os arquivos de workflow (que a ferramenta do assistente não grava) e autoriza cada merge na `main` explicitamente ("pode fazer o merge do #N").
+- **Modo de operação:** gerente. O assistente faz as alterações nos arquivos do repositório local e no GitHub (issues, quadro, PRs, comentários). Desde a Sprint 3, o assistente faz os commits e o push de uma cópia própria do repositório, inclusive dos workflows. O PO atualiza a sua cópia (`git pull`), roda o que depende da sua máquina ou das suas credenciais (banco local, `az login`, envio da bronze), toma as decisões de produto e autoriza cada merge na `main` explicitamente ("pode fazer o merge do #N").
 - **Quadro:** toda issue nova entra em **Todo**; o que é da sprint se distingue pelo milestone (decisão do PO na retrospectiva da Sprint 2).
 
 ## Papéis
@@ -64,3 +64,4 @@ Decisões de arquitetura e de método são registradas como ADRs em `docs/deciso
 |--------|---------|-----------|----------|
 | 1 | 09 a 13/12/2026 | 5 + 3 (desafio); +2 da #25, reestimada para 5 | 5 + 5 de desafio (todo o compromisso, em 4 sessões extras; #15 não iniciada) |
 | 2 | 14 a 19/12/2026 | 30 + 8 (desafio); +3 da #31 (acréscimo) | 30 + 3 de acréscimo = 33 (todo o compromisso, em 5 sessões; desafio #20 não iniciado) |
+| 3 | 21 a 26/12/2026 | 32 + 8 (desafio); +10 de acréscimo (#46 e #47) | 32 + 10 de acréscimo + 8 de desafio = 50 (tudo, em 6 sessões) |
