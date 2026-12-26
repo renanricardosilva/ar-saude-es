@@ -27,23 +27,27 @@ log = logging.getLogger(__name__)
 RAIZ = Path(__file__).resolve().parents[2]
 DESTINO = RAIZ / "data" / "bronze" / "datasus" / "sih"
 SERVIDOR = "ftp.datasus.gov.br"
-PASTA = "/dissemin/publicos/SIHSUS/200801_/Dados"
+# O DATASUS separa a série em duas pastas; do período antigo, só de 2001 em diante (#46)
+PASTAS = {"/dissemin/publicos/SIHSUS/199201_200712/Dados": ("0101", "0712"),
+          "/dissemin/publicos/SIHSUS/200801_/Dados": ("0801", "9112")}
 UF = "ES"
 TENTATIVAS = 3
 
 
-def conectar() -> ftplib.FTP:
+def conectar(pasta: str) -> ftplib.FTP:
     ftp = ftplib.FTP(SERVIDOR, timeout=60)
     ftp.login()
-    ftp.cwd(PASTA)
+    ftp.cwd(pasta)
     ftp.voidcmd("TYPE I")
     return ftp
 
 
-def arquivos_da_uf(nomes: list[str], uf: str = UF) -> list[str]:
-    """Nomes dos arquivos RD da UF, em ordem de competência (aamm)."""
+def arquivos_da_uf(nomes: list[str], uf: str = UF, inicio: str = "0101", fim: str = "9112") -> list[str]:
+    """Nomes dos arquivos RD da UF entre duas competências (aamm), em ordem.
+
+    Os anos 92 a 99 da pasta antiga são da década de 1990 e ficam de fora."""
     padrao = re.compile(rf"^RD{uf}\d{{4}}\.dbc$", re.IGNORECASE)
-    return sorted((n for n in nomes if padrao.match(n)), key=lambda n: n[4:8])
+    return sorted((n for n in nomes if padrao.match(n) and inicio <= n[4:8] <= fim), key=lambda n: n[4:8])
 
 
 def meses_faltando(nomes: list[str]) -> list[str]:
@@ -69,7 +73,7 @@ def baixar(ftp, nome: str, tamanho: int, destino: Path) -> None:
 
 
 def sincronizar(nomes: list[str], destino: Path = DESTINO, so_listar: bool = False,
-                abrir=conectar, espera: float = 5, na_nuvem: dict[str, int] | None = None) -> tuple[int, int, list[str]]:
+                abrir=None, espera: float = 5, na_nuvem: dict[str, int] | None = None) -> tuple[int, int, list[str]]:
     """Traz o que falta ou mudou. Devolve (baixados ou a baixar, iguais, falhas)."""
     novos = iguais = 0
     falhas: list[str] = []
@@ -116,13 +120,21 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
-    ftp = conectar()
-    nomes = arquivos_da_uf(ftp.nlst())
-    ftp.close()
-    log.info("%s arquivos no DATASUS; meses faltando na série: %s", len(nomes),
-             ", ".join(meses_faltando(nomes)) or "nenhum")
-    nomes = [n for n in nomes if args.filtro.upper() in n.upper()]
-    novos, iguais, falhas = sincronizar(nomes, so_listar=args.listar, na_nuvem=tamanhos_na_nuvem())
+    por_pasta = {}
+    for pasta, (inicio, fim) in PASTAS.items():
+        ftp = conectar(pasta)
+        por_pasta[pasta] = arquivos_da_uf(ftp.nlst(), inicio=inicio, fim=fim)
+        ftp.close()
+    todos = [n for nomes in por_pasta.values() for n in nomes]
+    log.info("%s arquivos no DATASUS; meses faltando na série: %s", len(todos),
+             ", ".join(meses_faltando(todos)) or "nenhum")
+    novos, iguais, falhas = 0, 0, []
+    na_nuvem = tamanhos_na_nuvem()
+    for pasta, nomes in por_pasta.items():
+        nomes = [n for n in nomes if args.filtro.upper() in n.upper()]
+        if nomes:
+            n, i, f = sincronizar(nomes, so_listar=args.listar, abrir=lambda p=pasta: conectar(p), na_nuvem=na_nuvem)
+            novos, iguais, falhas = novos + n, iguais + i, falhas + f
     total = sum(f.stat().st_size for f in DESTINO.glob("*.dbc")) / 1e6
     log.info("%s %s, %s já estavam iguais, %s falharam; %.1f MB na pasta", novos,
              "a baixar" if args.listar else "baixados", iguais, len(falhas), total)
