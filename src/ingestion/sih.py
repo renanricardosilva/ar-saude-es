@@ -8,6 +8,7 @@ tamanho.
 Uso: python -m src.ingestion.sih            (todos os meses do ES)
      python -m src.ingestion.sih --listar   (só compara, sem baixar)
      python -m src.ingestion.sih --filtro 2401
+     python -m src.ingestion.sih --baixar-tudo   (sem acesso ao Azure: ignora o manifesto)
 """
 from __future__ import annotations
 
@@ -117,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--listar", action="store_true", help="só compara com o servidor, sem baixar")
     parser.add_argument("--filtro", default="", help="só os arquivos com este texto no nome (ex.: 2401)")
+    parser.add_argument("--baixar-tudo", action="store_true",
+                        help="baixa tudo o que falta na pasta, mesmo o que já está no Azure (para quem não tem acesso à conta)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -129,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     log.info("%s arquivos no DATASUS; meses faltando na série: %s", len(todos),
              ", ".join(meses_faltando(todos)) or "nenhum")
     novos, iguais, falhas = 0, 0, []
-    na_nuvem = tamanhos_na_nuvem()
+    na_nuvem = {} if args.baixar_tudo else tamanhos_na_nuvem()
     for pasta, nomes in por_pasta.items():
         nomes = [n for n in nomes if args.filtro.upper() in n.upper()]
         if nomes:

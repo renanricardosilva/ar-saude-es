@@ -48,6 +48,19 @@ def test_junta_as_duas_pastas_e_baixa_cada_arquivo_da_sua(tmp_path, monkeypatch)
     assert ftps[antiga].baixados == ["RDES0711.dbc", "RDES0712.dbc"] and ftps[nova].baixados == ["RDES0801.dbc"]
 
 
+def test_sem_acesso_ao_azure_baixa_tudo_do_datasus(tmp_path, monkeypatch):
+    antiga, nova = sih.PASTAS
+    ftps = {antiga: FtpFalso({"RDES0712.dbc": DBC}), nova: FtpFalso({"RDES0801.dbc": DBC})}
+    for ftp in ftps.values():
+        ftp.nlst = lambda f=ftp: list(f.arquivos)
+    monkeypatch.setattr(sih, "conectar", ftps.get)
+    monkeypatch.setattr(sih, "DESTINO", tmp_path)
+    monkeypatch.setattr(sih.sincronizar, "__defaults__", (tmp_path, *sih.sincronizar.__defaults__[1:]))
+    monkeypatch.setattr(sih, "tamanhos_na_nuvem", lambda: {"RDES0712.dbc": len(DBC), "RDES0801.dbc": len(DBC)})
+    assert sih.main([]) == 0 and not list(tmp_path.glob("*.dbc"))
+    assert sih.main(["--baixar-tudo"]) == 0 and len(list(tmp_path.glob("*.dbc"))) == 2
+
+
 def test_aponta_meses_faltando():
     assert sih.meses_faltando(["RDES0811.dbc", "RDES0902.dbc"]) == ["0812", "0901"]
     assert sih.meses_faltando(["RDES0812.dbc", "RDES0901.dbc"]) == []

@@ -51,7 +51,7 @@ Um workflow do GitHub Actions consulta a API do IQAr no minuto 15 de toda hora e
 
 ## Bronze na nuvem
 
-Os arquivos originais ficam no Azure Blob Storage, na conta `stambientales`, contêiner `bronze`, com os mesmos caminhos de `data/bronze/` ([ADR 0006](docs/decisoes/0006-nuvem-para-a-bronze.md)). O manifesto [`data/referencia/manifesto_bronze.csv`](data/referencia/manifesto_bronze.csv) registra cada arquivo: caminho, fonte, tamanho, SHA-256, origem e data do envio. Com ele, qualquer pessoa confere se a cópia que tem é a mesma, mesmo sem acesso ao Azure. Primeira carga conferida em 21/12/2026: 29 arquivos, 445 MB.
+Os arquivos originais ficam no Azure Blob Storage, na conta `stambientales`, contêiner `bronze`, com os mesmos caminhos de `data/bronze/` ([ADR 0006](docs/decisoes/0006-nuvem-para-a-bronze.md)). O manifesto [`data/referencia/manifesto_bronze.csv`](data/referencia/manifesto_bronze.csv) registra cada arquivo: caminho, fonte, tamanho, SHA-256, origem e data do envio. Com ele, qualquer pessoa confere se a cópia que tem é a mesma, mesmo sem acesso ao Azure. Em 25/12/2026, o manifesto tinha 339 arquivos; a cópia local da bronze foi apagada depois de conferida no Azure.
 
 ## Banco de dados
 
@@ -73,7 +73,9 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 ```
 
-Instalação e testes conferidos do zero em 19/12/2026: clone numa pasta nova, `.venv` limpo, `pip install` e `pytest` (56 aprovados; 11 pulados, os que precisam de banco). A carga no banco foi conferida em 18/12/2026, no banco do PO.
+Instalação e testes conferidos do zero em 26/12/2026: clone numa pasta nova, `.venv` limpo com Python 3.14, instalação do `requirements-dev.txt` e `pytest` (138 aprovados; 19 pulados, os que precisam de banco), em Linux; no Windows, a mesma receita foi conferida em 19/12/2026. Cada etapa abaixo rodou com os dados completos na máquina do PO entre 21 e 25/12/2026.
+
+**Sem acesso ao Azure** (qualquer pessoa que clone o repositório), os originais vêm das fontes oficiais, e os comandos de envio, liberação e retorno da nuvem não se aplicam.
 
 Rodar os testes (não precisam de internet):
 
@@ -117,7 +119,7 @@ Trazer de volta os originais de uma fonte (`ramqar`, `datasus`, `rmps` ou `refer
 python -m src.nuvem.copia_local trazer --fonte ramqar
 ```
 
-Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git: baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)):
+Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git: baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)). Com só uma parte das planilhas, acrescente `--parcial`:
 
 ```powershell
 python -m src.transform.ramqar
@@ -125,17 +127,23 @@ python -m src.transform.ramqar
 
 O leitor identifica o formato pelo conteúdo, não pelo nome do arquivo, e cobre os dois formatos do IEMA: o de coluna `Flag` (2001 a jun/2025) e o "Multi-Estação" (desde jul/2025). As concentrações ficam nas unidades oficiais: µg/m³, e ppm para o CO ([ADR 0008](docs/decisoes/0008-unidades-e-padroes-oficiais.md)).
 
-Baixar as internações do SIH/SUS do ES (jan/2001 em diante, cerca de 420 MB) e gravar a silver em `data/silver/internacao/` ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)). O download pula o que já está na pasta e retoma se a conexão cair:
+Baixar as internações do SIH/SUS do ES (jan/2001 em diante, cerca de 420 MB) e gravar a silver em `data/silver/internacao/` ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)). O download pula o que já está na pasta ou no Azure (pelo manifesto) e retoma se a conexão cair:
 
 ```powershell
 python -m src.ingestion.sih
+```
+
+Sem acesso ao Azure, use `--baixar-tudo`, que ignora o manifesto e traz todos os meses do DATASUS:
+
+```powershell
+python -m src.ingestion.sih --baixar-tudo
 ```
 
 ```powershell
 python -m src.transform.sih
 ```
 
-Ler a planilha da poeira sedimentável (rede manual) e gravar a silver em `data/silver/deposicao_mensal/` ([ADR 0010](docs/decisoes/0010-silver-da-poeira-sedimentavel.md)):
+Ler a planilha da poeira sedimentável (rede manual), salva como `data/bronze/rmps/rmps_rgv_consolidado.xlsx`, e gravar a silver em `data/silver/deposicao_mensal/` ([ADR 0010](docs/decisoes/0010-silver-da-poeira-sedimentavel.md)):
 
 ```powershell
 python -m src.transform.rmps
@@ -205,6 +213,8 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - O SIH cobre apenas internações pelo SUS, em hospitais do ES, e informa o município de residência, não a localização exata.
 - Hospitais entram e saem da base do SIH ao longo dos anos; o caso mais forte é o de fevereiro de 2013 ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)).
 - As internações dos três últimos meses da série ainda estão incompletas (`mes_incompleto`).
+- As internações não eletivas do recorte caem 12% de 2004 para 2005, em 90% dos municípios, sem explicação nos dados ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)).
+- Na série diária da Grande Vitória (9.343 dias), o MP2,5 tem dado em só 3.841.
 - Em 2020 e 2021, a pandemia distorceu as internações respiratórias.
 - O banco do ar depende do banco do chuva-es: as tabelas compartilhadas são criadas por lá.
 - A direção do vento está na `dim_variavel` com agregação "média" (a restrição do chuva-es só aceita soma ou média), mas não pode ser agregada por média aritmética: a camada gold precisa usar a média vetorial.

@@ -36,7 +36,8 @@ def exigir_completa(prefixo: str, bronze: Path = BRONZE, manifesto: dict | None 
     if ausentes:
         raise BronzeIncompleta(
             f"faltam {len(ausentes)} arquivos de {prefixo} que estão no manifesto (o primeiro: {ausentes[0]}). "
-            f"Traga-os antes: python -m src.nuvem.copia_local trazer --fonte {prefixo.split('/')[0]}")
+            f"Traga-os antes: python -m src.nuvem.copia_local trazer --fonte {prefixo.split('/')[0]} "
+            f"(sem acesso ao Azure, baixe da fonte oficial: veja o README)")
 
 
 def sha_do_blob(conteiner, caminho: str) -> str | None:
