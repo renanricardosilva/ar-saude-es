@@ -82,7 +82,7 @@ def transformar(bruto: pd.DataFrame, arquivo: str) -> pd.DataFrame:
         "data_saida": pd.to_datetime(b["DT_SAIDA"], format="%Y%m%d", errors="coerce"),
         "municipio_residencia": b["MUNIC_RES"],
         "municipio_internacao": b["MUNIC_MOV"],
-        "cnes": b["CNES"],
+        "cnes": b["CNES"].replace("", None),
         "cid": b["DIAG_PRINC"],
         "grupo": grupo[b.index],
         "idade_anos": anos,
@@ -104,7 +104,9 @@ def consolidar(partes: list[pd.DataFrame]) -> pd.DataFrame:
         log.warning("%s internações sem data válida foram descartadas", sem_data)
         df = df[df["data_internacao"].notna()]
     antes = len(df)
-    df = df.sort_values(["competencia", "n_aih"], kind="stable").drop_duplicates("n_aih", keep="last")
+    df = df.sort_values(["competencia", "n_aih"], kind="stable")
+    # o número sozinho não basta: em 2006, 4 números foram reaproveitados em outra pessoa
+    df = df.drop_duplicates(["n_aih", "data_internacao"], keep="last")
     if len(df) < antes:
         log.warning("%s repetições de AIH descartadas (fica a competência mais recente)", antes - len(df))
     competencias = pd.PeriodIndex(df["competencia"], freq="M")

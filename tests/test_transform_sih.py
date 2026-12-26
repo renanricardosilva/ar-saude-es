@@ -81,6 +81,14 @@ def test_marca_meses_incompletos_e_tira_repeticoes():
     assert df.loc["2", "competencia"] == "2024-02"
 
 
+def test_numero_reaproveitado_em_outra_internacao_nao_e_repeticao():
+    partes = [sih.transformar(bruto({"N_AIH": "3206100068699", "ANO_CMPT": "2006", "MES_CMPT": m, "DT_INTER": d}), "x.dbc")
+              for m, d in [("01", "20051219"), ("04", "20060103"), ("05", "20060103")]]
+    df = sih.consolidar(partes)
+    assert df["data_internacao"].dt.strftime("%Y%m%d").tolist() == ["20051219", "20060103"]
+    assert df["competencia"].tolist() == ["2006-01", "2006-05"]
+
+
 def test_salva_por_ano_e_remove_ano_antigo(tmp_path):
     velho = tmp_path / "ano=1999" / "internacoes.parquet"
     velho.parent.mkdir()
