@@ -11,7 +11,7 @@ Onde está cada dado que o projeto usa, em que formato, como obter e o que já f
 | RAMQAr (rede automática) | Série histórica validada de poluentes e meteorologia | Horária, em arquivos anuais ou semestrais | `.xls`, `.xlsx`, páginas web | Download público no site do IEMA | Planilha RGV 2024 conferida em 15/12/2026 |
 | API do IQAr | Dado preliminar da hora corrente | Horária | JSON | API pública, coleta automática | Em operação desde 13/12/2026 |
 | RMPS (rede manual de poeira sedimentável) | Deposição de poeira, ocorrências e estações | Mensal | `.xlsx` | Download público no painel do IEMA | Planilha RGV consolidada baixada em 17/11/2026 |
-| SIH/SUS | Internações hospitalares (desfecho de saúde) | Mensal | `.dbc` | Transferência de arquivos do DATASUS | Obtida: jan/2008 a out/2026 (22/12/2026) |
+| SIH/SUS | Internações hospitalares (desfecho de saúde) | Mensal | `.dbc` | Transferência de arquivos do DATASUS | Obtida: jan/2001 a out/2026 (25/12/2026) |
 | Poeira sedimentável automática | Deposição horária, sem regulamentação | Horária | CSV/TXT | Não publicada | Conector com dados sintéticos |
 
 ## 2. RAMQAr: arquivos por região e ano
@@ -184,7 +184,8 @@ O relatório usa nas análises só resultados horários e de 24 horas válidos e
 ## 6. SIH/SUS (internações hospitalares)
 
 - Origem: serviço de Transferência de Arquivos do DATASUS, sistema SIHSUS, arquivos **RD** (AIH reduzida), um por UF e mês (`RDESaamm.dbc`).
-- Pasta no FTP: `ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/`, conferida em 22/12/2026: 226 arquivos do ES, de `RDES0801.dbc` a `RDES2610.dbc`, sem mês faltando, 345,9 MB. Os anos anteriores ficam em `SIHSUS/199201_200712/Dados/` (#46).
+- Pasta no FTP: `ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/`, conferida em 22/12/2026: 226 arquivos do ES, de `RDES0801.dbc` a `RDES2610.dbc`, sem mês faltando, 345,9 MB. Os anos de 2001 a 2007 vêm de `SIHSUS/199201_200712/Dados/`, conferida em 25/12/2026: 84 arquivos do ES, de `RDES0101.dbc` a `RDES0712.dbc`, sem mês faltando.
+- **Diferenças de layout antes de 2008** (sem CNES até meados de 2003, AIH de 10 dígitos até 2005, outros códigos de urgência): tabela no [ADR 0007](decisoes/0007-silver-de-internacoes.md).
 - O arquivo é do mês de **processamento**, não o da internação; regras e contrato no [ADR 0007](decisoes/0007-silver-de-internacoes.md).
 - Formato `.dbc`: DBF compactado, lido por `src/ingestion/dbc.py`.
 - Recorte: CID-10 J00–J99 (respiratórias) e I00–I99 (circulatórias), município de residência.

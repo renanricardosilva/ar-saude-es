@@ -29,6 +29,25 @@ def test_filtra_so_os_rd_do_es_em_ordem():
     assert sih.arquivos_da_uf(nomes) == ["RDES0801.dbc", "RDES2610.dbc"]
 
 
+def test_pasta_antiga_so_de_2001_a_2007():
+    nomes = ["RDES9212.dbc", "RDES0012.dbc", "RDES0101.dbc", "RDES0712.dbc"]
+    assert sih.arquivos_da_uf(nomes, fim="0712") == ["RDES0101.dbc", "RDES0712.dbc"]
+
+
+def test_junta_as_duas_pastas_e_baixa_cada_arquivo_da_sua(tmp_path, monkeypatch):
+    antiga, nova = sih.PASTAS
+    ftps = {antiga: FtpFalso({"RDES9912.dbc": DBC, "RDES0711.dbc": DBC, "RDES0712.dbc": DBC}),
+            nova: FtpFalso({"RDES0801.dbc": DBC})}
+    for ftp in ftps.values():
+        ftp.nlst = lambda f=ftp: list(f.arquivos)
+    monkeypatch.setattr(sih, "conectar", ftps.get)
+    monkeypatch.setattr(sih, "DESTINO", tmp_path)
+    monkeypatch.setattr(sih.sincronizar, "__defaults__", (tmp_path, *sih.sincronizar.__defaults__[1:]))
+    monkeypatch.setattr(sih, "tamanhos_na_nuvem", dict)
+    assert sih.main([]) == 0
+    assert ftps[antiga].baixados == ["RDES0711.dbc", "RDES0712.dbc"] and ftps[nova].baixados == ["RDES0801.dbc"]
+
+
 def test_aponta_meses_faltando():
     assert sih.meses_faltando(["RDES0811.dbc", "RDES0902.dbc"]) == ["0812", "0901"]
     assert sih.meses_faltando(["RDES0812.dbc", "RDES0901.dbc"]) == []

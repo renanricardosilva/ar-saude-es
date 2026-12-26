@@ -37,6 +37,20 @@ def test_coluna_ausente_e_recusada():
         sih.ler_dbf(montar_dbf([BASE]), ["N_AIH", "NAO_EXISTE"])
 
 
+def test_layout_antigo_sem_cnes(monkeypatch):
+    antigo = {c: v for c, v in BASE.items() if c != "CNES"}
+    monkeypatch.setattr(sih, "CAMPOS", list(antigo))
+    dbf = montar_dbf([antigo])
+    monkeypatch.undo()
+    df = sih.transformar(sih.ler_dbf(dbf, sih.CAMPOS), "RDES0101.dbc")
+    assert len(df) == 1 and df["cnes"].isna().all()
+
+
+@pytest.mark.parametrize("codigo,eletiva", [("01", True), ("11", True), ("02", False), ("05", False), ("20", False)])
+def test_carater_da_internacao(codigo, eletiva):
+    assert sih.transformar(bruto({"CAR_INT": codigo}), "x.dbc").iloc[0]["eletiva"] == eletiva
+
+
 def test_recorte_por_cid_e_sem_a_continuacao_de_longa_permanencia():
     df = sih.transformar(bruto({}, {"DIAG_PRINC": "I10"}, {"DIAG_PRINC": "O809"}, {"IDENT": "5"}), "x.dbc")
     assert list(df["grupo"]) == ["respiratoria", "circulatoria"]
@@ -65,6 +79,14 @@ def test_marca_meses_incompletos_e_tira_repeticoes():
     df = sih.consolidar(partes).set_index("n_aih")
     assert df["mes_incompleto"].to_dict() == {"1": True, "2": False, "3": False, "4": True}
     assert df.loc["2", "competencia"] == "2024-02"
+
+
+def test_numero_reaproveitado_em_outra_internacao_nao_e_repeticao():
+    partes = [sih.transformar(bruto({"N_AIH": "3206100068699", "ANO_CMPT": "2006", "MES_CMPT": m, "DT_INTER": d}), "x.dbc")
+              for m, d in [("01", "20051219"), ("04", "20060103"), ("05", "20060103")]]
+    df = sih.consolidar(partes)
+    assert df["data_internacao"].dt.strftime("%Y%m%d").tolist() == ["20051219", "20060103"]
+    assert df["competencia"].tolist() == ["2006-01", "2006-05"]
 
 
 def test_salva_por_ano_e_remove_ano_antigo(tmp_path):

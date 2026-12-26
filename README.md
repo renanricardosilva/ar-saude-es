@@ -8,7 +8,7 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2008 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); testes e integração contínua, com banco de teste.
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2001 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); testes e integração contínua, com banco de teste.
 > **Próximo passo:** análise das defasagens entre poluição e internações.
 
 ## Pergunta que a base vai responder
@@ -125,7 +125,7 @@ python -m src.transform.ramqar
 
 O leitor identifica o formato pelo conteúdo, não pelo nome do arquivo, e cobre os dois formatos do IEMA: o de coluna `Flag` (2001 a jun/2025) e o "Multi-Estação" (desde jul/2025). As concentrações ficam nas unidades oficiais: µg/m³, e ppm para o CO ([ADR 0008](docs/decisoes/0008-unidades-e-padroes-oficiais.md)).
 
-Baixar as internações do SIH/SUS do ES (jan/2008 em diante, cerca de 350 MB) e gravar a silver em `data/silver/internacao/` ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)). O download pula o que já está na pasta e retoma se a conexão cair:
+Baixar as internações do SIH/SUS do ES (jan/2001 em diante, cerca de 420 MB) e gravar a silver em `data/silver/internacao/` ([ADR 0007](docs/decisoes/0007-silver-de-internacoes.md)). O download pula o que já está na pasta e retoma se a conexão cair:
 
 ```powershell
 python -m src.ingestion.sih
