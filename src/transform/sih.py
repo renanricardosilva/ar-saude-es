@@ -25,6 +25,8 @@ SILVER = Path("data/silver/internacao")
 
 CAMPOS = ["N_AIH", "IDENT", "ANO_CMPT", "MES_CMPT", "DT_INTER", "DT_SAIDA", "MUNIC_RES", "MUNIC_MOV",
           "CNES", "DIAG_PRINC", "COD_IDADE", "IDADE", "SEXO", "MORTE", "CAR_INT"]
+OPCIONAIS = {"CNES"}   # não existe nos arquivos mais antigos
+ELETIVAS = ["01", "11"]  # 11 = eletiva em hospital-dia, só antes de 2008; os de urgência mudaram em 2008
 GRUPOS = {"J": "respiratoria", "I": "circulatoria"}
 SEXOS = {"1": "M", "2": "F", "3": "F"}
 FAIXAS = ["<1", "1-4", "5-9", "10-19", "20-39", "40-59", "60-69", "70-79", "80+"]
@@ -48,13 +50,14 @@ def ler_dbf(dbf: bytes, campos: list[str]) -> pd.DataFrame:
         posicoes[nome] = (deslocamento, deslocamento + dbf[p + 16])
         deslocamento += dbf[p + 16]
         p += 32
-    ausentes = [c for c in campos if c not in posicoes]
+    ausentes = [c for c in campos if c not in posicoes and c not in OPCIONAIS]
     if ausentes:
         raise DbcInvalido(f"colunas ausentes: {', '.join(ausentes)}")
     linhas = [dbf[i:i + largura] for i in range(inicio, inicio + registros * largura, largura)]
     linhas = [linha for linha in linhas if linha[:1] != b"*"]
-    return pd.DataFrame({c: [linha[slice(*posicoes[c])].decode("latin-1").strip() for linha in linhas]
-                         for c in campos}, dtype="str")
+    df = pd.DataFrame({c: [linha[slice(*posicoes[c])].decode("latin-1").strip() for linha in linhas]
+                       for c in campos if c in posicoes}, dtype="str")
+    return df.reindex(columns=campos)
 
 
 def idade_em_anos(codigo: pd.Series, idade: pd.Series) -> pd.Series:
@@ -87,7 +90,7 @@ def transformar(bruto: pd.DataFrame, arquivo: str) -> pd.DataFrame:
                                labels=FAIXAS).astype("str").where(anos.notna()),
         "sexo": b["SEXO"].map(SEXOS),
         "obito": b["MORTE"].eq("1"),
-        "eletiva": b["CAR_INT"].eq("01"),
+        "eletiva": b["CAR_INT"].isin(ELETIVAS),
         "competencia": b["ANO_CMPT"] + "-" + b["MES_CMPT"].str.zfill(2),
         "arquivo_origem": arquivo,
     })
