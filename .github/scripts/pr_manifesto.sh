@@ -16,7 +16,11 @@ O workflow [Atualização do SIH/SUS]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/acti
 
 $arquivos
 
-**O que conferir:** as linhas mudadas no manifesto são só destes arquivos, e o teste está verde.
+**O que fazer:**
+
+1. Clicar em **Approve workflows to run**, no fim da página. O GitHub segura os testes de um PR aberto por robô até alguém autorizar.
+2. Conferir se as linhas mudadas no manifesto são só destes arquivos.
+3. Com o teste verde, fazer o merge.
 
 **Depois do merge:** refazer a silver e a gold, para que as séries incluam os meses novos.
 TXT
@@ -36,7 +40,3 @@ else
   gh pr create --head "$BRANCH" --base main --title "$titulo" --body "$corpo" \
     --assignee "$GITHUB_REPOSITORY_OWNER" --label enhancement
 fi
-
-# Um PR aberto pelo próprio GitHub Actions não dispara outros workflows; os testes, sim, se
-# chamados. Sem isto, o check obrigatório nunca rodaria e o PR ficaria travado.
-gh workflow run testes.yml --ref "$BRANCH"

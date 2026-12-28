@@ -18,7 +18,7 @@ Antes de desenhar, o risco maior foi testado: o GitHub Actions alcança o FTP do
 3. **Execução diária**, embora a publicação seja mensal. O agendador do GitHub pula execuções ([ADR 0004](0004-gatilho-externo-da-coleta-iqar.md)); com uma tentativa por mês, um mês poderia se perder. Sem novidade, a execução só compara o tamanho dos arquivos.
 4. **Falha não perde trabalho:** o que foi baixado sobe, o manifesto registra o que subiu, e só então a execução termina com erro. A seguinte retoma.
 5. **Com um PR ainda aberto**, a execução seguinte parte do manifesto dele, para não baixar de novo os mesmos arquivos.
-6. **Os testes do PR são chamados pelo próprio workflow.** Um PR aberto pelo GitHub Actions não dispara outros workflows; sem isso, o teste obrigatório nunca rodaria.
+6. **Os testes do PR esperam um clique do PO** (*Approve workflows to run*). O GitHub segura os workflows de um PR aberto por robô, e o PR fica bloqueado até a autorização. Disparar os testes de outro jeito não desbloqueia (testado em 28/12/2026, no PR #72): o teste passa, mas a execução em espera continua segurando o merge.
 
 ## Alternativas consideradas
 
@@ -31,7 +31,7 @@ Antes de desenhar, o risco maior foi testado: o GitHub Actions alcança o FTP do
 ## Permissões
 
 - **No Azure:** a identidade `id-github-ar-saude-es`, que já existia, com papel só no contêiner `bronze` e entrada só a partir da `main`.
-- **No GitHub:** o repositório precisa permitir que o GitHub Actions crie PRs (*Settings → Actions → General → Workflow permissions*). A mesma opção permite que ele aprove PRs. Hoje a `main` não exige aprovação, e sim PR e teste verde, então a proteção não muda; se um dia exigir, esta escolha precisa ser revista.
+- **No GitHub:** o repositório precisa permitir que o GitHub Actions crie PRs (*Settings → Actions → General → Workflow permissions*). A mesma opção permite que ele aprove PRs. Hoje a `main` exige PR e teste verde, e não uma revisão, então a proteção não muda; se um dia exigir revisão, esta escolha precisa ser revista.
 
 ## Limites
 

@@ -17,7 +17,6 @@ on:
 permissions:
   contents: write           # grava a branch do manifesto
   pull-requests: write      # abre o PR
-  actions: write            # dispara os testes no PR
   id-token: write           # crachá OIDC para entrar no Azure sem chave (ADR 0006)
 
 concurrency:

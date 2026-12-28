@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:   # chamado pela atualização do SIH/SUS no PR que ela abre
 
 jobs:
   pytest:
