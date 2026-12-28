@@ -54,6 +54,10 @@ Um workflow do GitHub Actions consulta a API do IQAr no minuto 15 de toda hora e
 
 Os arquivos originais ficam no Azure Blob Storage, na conta `stambientales`, contêiner `bronze`, com os mesmos caminhos de `data/bronze/` ([ADR 0006](docs/decisoes/0006-nuvem-para-a-bronze.md)). O manifesto [`data/referencia/manifesto_bronze.csv`](data/referencia/manifesto_bronze.csv) registra cada arquivo: caminho, fonte, tamanho, SHA-256, origem e data do envio. Com ele, qualquer pessoa confere se a cópia que tem é a mesma, mesmo sem acesso ao Azure. Em 25/12/2026, o manifesto tinha 339 arquivos; a cópia local da bronze foi apagada depois de conferida no Azure.
 
+### Atualização automática das internações
+
+O workflow [Atualização do SIH/SUS](.github/workflows/atualiza-sih.yml) roda todo dia: compara o DATASUS com o manifesto, baixa o que é novo ou foi republicado, grava no Azure e abre um PR com o manifesto atualizado ([ADR 0011](docs/decisoes/0011-sih-processado-na-nuvem.md)). Também pode ser disparado à mão, na aba *Actions*; o campo `filtro` baixa de novo os meses indicados e confere o SHA-256.
+
 ## Banco de dados
 
 O banco é o `ambiental_es` (PostgreSQL/PostGIS) do [chuva-es](https://github.com/renanricardosilva/chuva-es#banco-de-dados), num modelo dimensional. O ar tem um esquema próprio, `ar`, e compartilha as dimensões ([ADR 0005](docs/decisoes/0005-banco-compartilhado-com-o-chuva-es.md)):
@@ -205,6 +209,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0008: Unidades e padrões oficiais de qualidade do ar](docs/decisoes/0008-unidades-e-padroes-oficiais.md)
 - [ADR 0009: Camada gold com as séries diárias](docs/decisoes/0009-camada-gold-diaria.md)
 - [ADR 0010: Silver da poeira sedimentável](docs/decisoes/0010-silver-da-poeira-sedimentavel.md)
+- [ADR 0011: Internações processadas na nuvem](docs/decisoes/0011-sih-processado-na-nuvem.md)
 
 ## Limitações conhecidas
 

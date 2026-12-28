@@ -1,0 +1,96 @@
+name: Atualização do SIH/SUS
+
+# Baixa do DATASUS o que é novo ou foi republicado e grava direto no Azure, sem passar
+# pelo computador de ninguém (ADR 0011). O manifesto atualizado chega à main por um PR,
+# que o PO aprova.
+on:
+  schedule:
+    # Todo dia, embora o DATASUS publique uma vez por mês: o agendador do GitHub pula
+    # execuções (ADR 0004), e rodar sem novidade só compara tamanhos.
+    - cron: "37 9 * * *"
+  workflow_dispatch:
+    inputs:
+      filtro:
+        description: "Baixar de novo os arquivos com este texto no nome (ex.: 2609). Vazio: só o que é novo ou mudou."
+        default: ""
+
+permissions:
+  contents: write           # grava a branch do manifesto
+  pull-requests: write      # abre o PR
+  id-token: write           # crachá OIDC para entrar no Azure sem chave (ADR 0006)
+
+concurrency:
+  group: atualiza-sih
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  BRANCH: dados/manifesto-sih
+  MANIFESTO: data/referencia/manifesto_bronze.csv
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Continuar do PR aberto, se houver
+        run: |
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            git fetch origin "$BRANCH"
+            git checkout FETCH_HEAD -- "$MANIFESTO"
+            echo "Há um PR aberto: o manifesto parte dele."
+          fi
+
+      - name: Preparar o Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      # Uma falha aqui não impede de enviar o que já foi baixado; o último passo acusa
+      - name: Baixar do DATASUS
+        id: baixar
+        continue-on-error: true
+        env:
+          FILTRO: ${{ inputs.filtro }}
+        run: |
+          if [ -n "$FILTRO" ]; then
+            python -m src.ingestion.sih --baixar-tudo --filtro "$FILTRO"
+          else
+            python -m src.ingestion.sih
+          fi
+
+      - name: Ver se há arquivo novo
+        id: novos
+        run: echo "n=$(find data/bronze/datasus/sih -name '*.dbc' 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
+
+      # Só depois do download: o crachá do GitHub vale poucos minutos
+      - name: Entrar no Azure (OIDC, sem chave)
+        if: steps.novos.outputs.n != '0'
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Enviar ao Azure
+        id: enviar
+        if: steps.novos.outputs.n != '0'
+        continue-on-error: true       # o manifesto registra o que subiu, mesmo se cair no meio
+        run: python -m src.nuvem.bronze_azure
+
+      - name: Abrir ou atualizar o PR do manifesto
+        if: steps.novos.outputs.n != '0'
+        run: bash .github/scripts/pr_manifesto.sh
+
+      - name: Falhar se o download ou o envio falhou
+        if: steps.baixar.outcome == 'failure' || steps.enviar.outcome == 'failure'
+        run: |
+          echo "::error title=SIH/SUS::Download: ${{ steps.baixar.outcome }}; envio: ${{ steps.enviar.outcome }}. O que deu certo está salvo; a próxima execução retoma."
+          exit 1
