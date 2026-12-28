@@ -154,6 +154,16 @@ Ler a planilha da poeira sedimentável (rede manual), salva como `data/bronze/rm
 python -m src.transform.rmps
 ```
 
+Ler as coletas da API do IQAr e gravar a silver em `data/silver/medicao_horaria/fonte=iqar_api/`, com `origem` = `preliminar`. As respostas são lidas de dentro da branch de dados, sem copiar os arquivos para o computador:
+
+```powershell
+git fetch origin dados-iqar
+```
+
+```powershell
+python -m src.transform.iqar
+```
+
 Carregar a silver no banco. Pré-requisitos: o banco `ambiental_es` do chuva-es criado (com as tabelas e, para ligar as estações aos municípios, a malha municipal, conforme o [README de lá](https://github.com/renanricardosilva/chuva-es#como-executar)) e um arquivo `.env` com a conexão, copiado do [`.env.example`](.env.example) (as mesmas variáveis do chuva-es). Rode um comando de cada vez:
 
 ```powershell
