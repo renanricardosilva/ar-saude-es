@@ -9,6 +9,7 @@ Como o projeto é conduzido: um Scrum adaptado para uma pessoa, com o GitHub com
 - **Ambiente:** Windows, PowerShell e VS Code; Python 3.14 num ambiente virtual `.venv`, com todas as dependências fixadas em `requirements.txt` e `requirements-dev.txt`.
 - **Sprint:** seis dias de trabalho, de segunda a sábado; domingo é folga e dia de planejamento.
 - **Modo de operação:** gerente. O assistente faz as alterações nos arquivos do repositório local e no GitHub (issues, quadro, PRs, comentários). Desde a Sprint 3, o assistente faz os commits e o push de uma cópia própria do repositório, inclusive dos workflows. O PO atualiza a sua cópia (`git pull`), roda o que depende da sua máquina ou das suas credenciais (banco local, `az login`, envio da bronze), toma as decisões de produto e autoriza cada merge na `main` explicitamente ("pode fazer o merge do #N").
+- **Extras do fechamento:** a [apostila do projeto](apostila/README.md) (`docs/apostila/`), atualizada em toda sprint com o que foi entregue e decidido, com uma linha na tabela de edições (decisão do PO em 28/12/2026).
 - **Quadro:** toda issue nova entra em **Todo**; o que é da sprint se distingue pelo milestone (decisão do PO na retrospectiva da Sprint 2).
 
 ## Papéis

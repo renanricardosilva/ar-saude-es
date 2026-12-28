@@ -9,6 +9,7 @@ Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com
 
 > **Status:** em construção.
 > **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2001 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); testes e integração contínua, com banco de teste.
+> **Para entender o projeto por dentro:** a [apostila](docs/apostila/README.md) explica os dados, os conceitos e as decisões, em oito capítulos curtos.
 > **Próximo passo:** análise das defasagens entre poluição e internações.
 
 ## Pergunta que a base vai responder
