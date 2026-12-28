@@ -5,7 +5,7 @@ on:
 permissions: {contents: write, pull-requests: write, actions: write}
 env:
   GH_TOKEN: ${{ github.token }}
-  BRANCH: dados/teste-manifesto
+  BRANCH: dados/teste-manifesto-2
   MANIFESTO: data/referencia/manifesto_bronze.csv
 jobs:
   t:
