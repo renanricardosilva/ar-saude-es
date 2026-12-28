@@ -186,6 +186,7 @@ O relatório usa nas análises só resultados horários e de 24 horas válidos e
 - Origem: serviço de Transferência de Arquivos do DATASUS, sistema SIHSUS, arquivos **RD** (AIH reduzida), um por UF e mês (`RDESaamm.dbc`).
 - Pasta no FTP: `ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/`, conferida em 22/12/2026: 226 arquivos do ES, de `RDES0801.dbc` a `RDES2610.dbc`, sem mês faltando, 345,9 MB. Os anos de 2001 a 2007 vêm de `SIHSUS/199201_200712/Dados/`, conferida em 25/12/2026: 84 arquivos do ES, de `RDES0101.dbc` a `RDES0712.dbc`, sem mês faltando.
 - **Diferenças de layout antes de 2008** (sem CNES até meados de 2003, AIH de 10 dígitos até 2005, outros códigos de urgência): tabela no [ADR 0007](decisoes/0007-silver-de-internacoes.md).
+- **Atualização automática:** desde a #54, um workflow diário baixa os meses novos ou republicados direto para o Azure ([ADR 0011](decisoes/0011-sih-processado-na-nuvem.md)).
 - O arquivo é do mês de **processamento**, não o da internação; regras e contrato no [ADR 0007](decisoes/0007-silver-de-internacoes.md).
 - Formato `.dbc`: DBF compactado, lido por `src/ingestion/dbc.py`.
 - Recorte: CID-10 J00–J99 (respiratórias) e I00–I99 (circulatórias), município de residência.
