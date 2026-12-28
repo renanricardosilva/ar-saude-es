@@ -90,6 +90,10 @@ Nas planilhas "Multi-Estação" (desde julho de 2025), o carimbo é `HH:00`. O m
 
 Se o `:00` marcasse o fim da hora, o desvio ficaria perto de −60 min. **O `:00` marca o início da hora**, e `hora_inicio_utc` é o próprio carimbo convertido de UTC−3 para UTC. A API do IQAr continua como hipótese, a confirmar na #35.
 
+#### API do IQAr: o valor é horário (28/12/2026)
+
+A API traz o índice (`Iqa`) e um `Valor`. Como o índice usa médias longas, faltava provar que o valor é da hora, e não já uma média. Com 368 coletas, o índice dividido pela média das 24 horas anteriores do próprio `Valor` é constante: 2,6667 para o MP2,5, 0,8889 para o MP10 e 1,0000 para o SO₂ (faixa "Boa"), com desvio zero na maioria das séries. **O `Valor` é a medição horária**, e o índice é calculado sobre ela. O carimbo como fim da hora continua como hipótese, a confirmar na #35.
+
 ### 3. Preliminar e validado
 
 - A silver guarda os dois.

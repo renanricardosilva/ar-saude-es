@@ -89,6 +89,21 @@ Particularidades encontradas ao ler os 25 arquivos da família antiga:
 - **Horas faltando:** 2 em 2004 (05/04 às 12h e 17/06 às 16h), 1 em 2019 (20/10 às 00h) e as 10 primeiras de 2024.
 - **Horário de verão:** nenhum ano tem hora repetida, e os anos de 2001 a 2018, quando o ES adotava horário de verão, têm o número completo de horas. As planilhas estão em hora padrão. A hora que falta em 20/10/2019 coincide com a regra antiga de início do horário de verão (terceiro domingo de outubro), mas a curva de radiação solar não mostra deslocamento depois dela ([ADR 0003](decisoes/0003-contrato-da-silver-e-horario.md#evidência-radiação-solar-17122026)).
 
+### Quedas exatas de 20% e 30% no material particulado (28/12/2026)
+
+Desde **julho de 2025**, quando começa o formato "Multi-Estação", o MP2,5 e o MP10 da Grande Vitória caem muitas vezes **exatamente** 20% ou 30% de uma hora para a outra. A API do IQAr mostra o mesmo (por exemplo, 1,87 → 1,50 → 1,20 → 0,96 µg/m³).
+
+| Horas seguidas em que o valor é o anterior vezes... | 0,80 | 0,70 | 0,75 (comparação) |
+| :--- | ---: | ---: | ---: |
+| MP2,5, jul/2025 a out/2026 | 28,9% | 3,6% | 0,2% |
+| MP10, jul/2025 a out/2026 | 8,1% | 8,9% | 0,4% |
+| PTS, jul/2025 a out/2026 | 0,4% | 0,2% | 0,3% |
+
+- **Quando começa:** nas estações que medem MP2,5 dos dois lados da mudança (RGV2, RGV4 e RGV9), a queda de 20% passa de 5–9% das horas em jun/2025 para 30–41% em jul/2025. De 2023 a jun/2025 ela já existia, em proporção bem menor.
+- **O que não tem:** o PTS e os gases.
+- **Hipótese:** alguma suavização ou um limite de queda, no equipamento ou no sistema que gera os dados. **A perguntar ao IEMA.**
+- **Tratamento:** os valores ficam como publicados. O índice oficial usa esses mesmos valores. Para a análise de saúde, o cuidado é não tratar o MP de antes e o de depois de jul/2025 como a mesma medida sem testar.
+
 ### Coordenadas das estações
 
 As coordenadas estão em [`data/referencia/estacoes.csv`](../data/referencia/estacoes.csv), em latitude e longitude (SIRGAS 2000), com a origem de cada uma na coluna `fonte_coordenada`:
@@ -170,6 +185,7 @@ O relatório usa nas análises só resultados horários e de 24 horas válidos e
 - Traz só a hora corrente e um único poluente por estação (o que define o índice). Dado preliminar.
 - `DataHora` vem sem fuso, no horário local, e marca o fim da hora medida (inferido em 17/12/2026; ver o [ADR 0003](decisoes/0003-contrato-da-silver-e-horario.md)).
 - Pode trazer concentrações negativas, sem flag (por exemplo, −0,99 µg/m³ de MP10 na estação 12, em 17/12/2026).
+- Lida por `src/transform/iqar.py`, direto da branch `dados-iqar`. `Valor` é a medição horária (conferido em 28/12/2026, [ADR 0003](decisoes/0003-contrato-da-silver-e-horario.md#api-do-iqar-o-valor-é-horário-28122026)).
 - Coleta automática descrita no [README](../README.md#coleta-horária-do-iqar) e no [ADR 0004](decisoes/0004-gatilho-externo-da-coleta-iqar.md).
 
 **Lacuna de coleta:** até o gatilho externo assumir (15/12/2026, às 15:15), a coleta dependeu do agendador do GitHub, que quase não disparou. Entre 13/12 e 15/12, a branch `dados-iqar` tem só 5 coletas (horário de Brasília): duas manuais na implantação (13/12 às 11:29 e 11:58), duas agendadas (14/12 às 11:09 e 15/12 às 08:29) e o teste do gatilho externo (15/12 às 15:07). A partir de 15/12, às 15:15, o gatilho externo assumiu.
