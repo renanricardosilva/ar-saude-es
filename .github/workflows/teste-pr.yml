@@ -1,0 +1,16 @@
+name: Teste do PR do manifesto (temporário)
+on:
+  push:
+    branches: [ci/teste-ftp-datasus-2]
+permissions: {contents: write, pull-requests: write, actions: write}
+env:
+  GH_TOKEN: ${{ github.token }}
+  BRANCH: dados/teste-manifesto
+  MANIFESTO: data/referencia/manifesto_bronze.csv
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sed -i '/RDES2609/s/2026-12-22T15:04:23Z/2026-12-28T00:00:00Z/' "$MANIFESTO" && git diff --stat
+      - run: bash .github/scripts/pr_manifesto.sh
