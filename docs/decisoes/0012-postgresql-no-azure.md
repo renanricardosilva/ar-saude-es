@@ -12,7 +12,7 @@ O banco `ambiental_es` roda no computador do PO. Em 29/12/2026 ele ocupa 2.601 M
 Conferido antes de decidir, em 29/12/2026:
 
 - **Região e tamanho:** `Standard_B1ms` aparece na lista de tamanhos do Chile Central para a assinatura Azure for Students (`az postgres flexible-server list-skus`).
-- **Custo:** a tela de criação do portal estima US$ 17,56 por mês (US$ 13,50 de computação e US$ 4,06 de disco) e marca como gratuitas 750 horas de B1ms e 32 GB por mês. O mês mais longo tem 744 horas.
+- **Custo (a reconferir no Chile Central antes do merge: a tela estava com a região Canada Central):** a tela de criação do portal estima US$ 17,56 por mês (US$ 13,50 de computação e US$ 4,06 de disco) e marca como gratuitas 750 horas de B1ms e 32 GB por mês. O mês mais longo tem 744 horas.
 
 ## Decisão
 
