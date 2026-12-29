@@ -170,6 +170,12 @@ git fetch origin dados-iqar
 python -m src.transform.iqar
 ```
 
+Preparar o servidor do Azure (só para quem tem acesso; [ADR 0012](docs/decisoes/0012-postgresql-no-azure.md)). Pré-requisitos: a extensão `POSTGIS` liberada no parâmetro `azure.extensions` do servidor e um arquivo `.env.azure`, copiado do [`.env.azure.example`](.env.azure.example), com o endereço. A senha é pedida no terminal. O comando cria o banco, habilita o PostGIS e confere a conexão; sem `--preparar`, só confere:
+
+```powershell
+python -m src.database.servidor_azure --preparar
+```
+
 Carregar a silver no banco. Pré-requisitos: o banco `ambiental_es` do chuva-es criado (com as tabelas e, para ligar as estações aos municípios, a malha municipal, conforme o [README de lá](https://github.com/renanricardosilva/chuva-es#como-executar)) e um arquivo `.env` com a conexão, copiado do [`.env.example`](.env.example) (as mesmas variáveis do chuva-es). Rode um comando de cada vez:
 
 ```powershell
@@ -232,6 +238,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0009: Camada gold com as séries diárias](docs/decisoes/0009-camada-gold-diaria.md)
 - [ADR 0010: Silver da poeira sedimentável](docs/decisoes/0010-silver-da-poeira-sedimentavel.md)
 - [ADR 0011: Internações processadas na nuvem](docs/decisoes/0011-sih-processado-na-nuvem.md)
+- [ADR 0012: Banco de dados no Azure](docs/decisoes/0012-postgresql-no-azure.md)
 
 ## Limitações conhecidas
 

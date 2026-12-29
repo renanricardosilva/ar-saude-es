@@ -6,6 +6,7 @@ __pycache__/
 
 # Variáveis de ambiente e senhas de banco
 .env
+.env.azure
 
 # Ignora dados brutos e processados pesados na pasta data/
 data/**/*.xlsx
