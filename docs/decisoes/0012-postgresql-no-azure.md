@@ -12,7 +12,7 @@ O banco `ambiental_es` roda no computador do PO. Em 29/12/2026 ele ocupa 2.601 M
 Conferido antes de decidir, em 29/12/2026:
 
 - **Região e tamanho:** `Standard_B1ms` aparece na lista de tamanhos do Chile Central para a assinatura Azure for Students (`az postgres flexible-server list-skus`).
-- **Custo (a reconferir no Chile Central antes do merge: a tela estava com a região Canada Central):** a tela de criação do portal estima US$ 17,56 por mês (US$ 13,50 de computação e US$ 4,06 de disco) e marca como gratuitas 750 horas de B1ms e 32 GB por mês. O mês mais longo tem 744 horas.
+- **Custo:** com a região Chile Central, a tela de criação do portal estima US$ 22,52 por mês (US$ 17,37 de computação e US$ 5,15 de disco) e marca como gratuitas 750 horas de B1ms e 32 GB por mês. O mês mais longo tem 744 horas. No Canada Central, a mesma configuração sairia por US$ 17,56.
 
 ## Decisão
 
@@ -29,9 +29,10 @@ Conferido antes de decidir, em 29/12/2026:
 
 | Alternativa | Por que não |
 | :--- | :--- |
-| Ligar só quando usar | Sem cobrança, não economiza. Pagando, cerca de 80 h por mês sairiam por uns US$ 5,50, porque o disco é cobrado mesmo com o servidor parado; e o Azure religa sozinho um servidor parado há 7 dias |
+| Ligar só quando usar | Sem cobrança, não economiza. Pagando, cerca de 80 h por mês sairiam por uns US$ 7, porque o disco é cobrado mesmo com o servidor parado; e o Azure religa sozinho um servidor parado há 7 dias |
 | Liberar os serviços do Azure no firewall | Abriria a porta de rede para recursos de outros clientes do Azure; restaria só a senha |
 | Rede privada | É a mais segura, mas exige VPN e pode ter custo extra |
+| Canada Central | Sairia US$ 4,96 por mês mais barato sem a gratuidade, mas com ela o custo é o mesmo, e o banco ficaria longe da bronze e da silver, com cobrança pela transferência entre regiões |
 | Manter o banco só no computador | Não serve painel nem boletim automático |
 
 ## Limites
