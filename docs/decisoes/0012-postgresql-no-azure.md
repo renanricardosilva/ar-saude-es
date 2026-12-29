@@ -42,9 +42,19 @@ Conferido antes de decidir, em 29/12/2026:
 - **O IP da casa do PO pode mudar.** A conexão passa a falhar por tempo esgotado, e a regra precisa ser atualizada no portal.
 - **O GitHub Actions não alcança o servidor.** Automatizar a gold vai exigir rever o item 3.
 - **O banco e o Blob ficam em regiões diferentes.** Consultas pequenas e repetidas ficam mais lentas, e o que passar direto de uma região para a outra é cobrado. Hoje a gold passa pelo computador do PO, e a silver das internações tem cerca de 20 MB.
-- **PostGIS:** a documentação do Azure indica a versão 3.6.1, um pouco anterior à do computador. A cópia (#60) confere se há efeito.
+- **Versões mais novas que as do computador:** o servidor tem PostgreSQL 18.7 e PostGIS 3.6.4. A cópia (#60) confere se há efeito.
 - Este servidor ainda não substitui o banco local: a cópia e a conferência são da #60.
 
 ## Como verificar
 
 `python -m src.database.servidor_azure` lê do próprio servidor a versão, o PostGIS, a criptografia e o tamanho, e reprova se faltar PostGIS ou criptografia.
+
+Do computador do PO, em 29/12/2026:
+
+| Item | Resultado |
+| :--- | :--- |
+| PostgreSQL | 18.7 |
+| PostGIS | 3.6.4 |
+| Criptografia | TLSv1.3, com o certificado conferido |
+| Codificação | UTF8 |
+| Tamanho do banco vazio | 15 MB |
