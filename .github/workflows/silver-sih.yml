@@ -1,0 +1,62 @@
+name: Silver do SIH/SUS
+
+# Refaz a silver das internações na nuvem: lê a bronze do Azure e publica no contêiner
+# `silver` (ADR 0011). Roda quando o manifesto ou as regras mudam na main.
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/referencia/manifesto_bronze.csv
+      - src/transform/sih.py
+      - src/ingestion/dbc.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write           # crachá OIDC para entrar no Azure sem chave (ADR 0006)
+
+concurrency:
+  group: silver-sih
+  cancel-in-progress: false
+
+jobs:
+  silver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Preparar o Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Entrar no Azure (OIDC, sem chave)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      # Confere o SHA-256 de cada arquivo com o manifesto
+      - name: Trazer a bronze do Azure
+        run: python -m src.nuvem.copia_local trazer --fonte datasus
+
+      # Recusa rodar se faltar algum arquivo do manifesto
+      - name: Refazer a silver
+        run: python -m src.transform.sih
+
+      - name: Renovar a entrada no Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Publicar a silver
+        run: python -m src.nuvem.silver_azure publicar --origem "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

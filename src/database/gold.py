@@ -4,8 +4,12 @@ Passos: cria as tabelas (sql/03), carrega os padrões de qualidade do ar e as in
 por dia, contadas da silver, e recria as visões diárias (sql/04). Tudo numa transação:
 se algo falhar, a gold anterior continua no lugar.
 
-Uso: python -m src.database.gold     (depois da carga da RAMQAr e da silver do SIH)
+As internações vêm da silver publicada no Azure, lida para a memória (ADR 0011).
+
+Uso: python -m src.database.gold           (depois da carga da RAMQAr; precisa de az login)
+     python -m src.database.gold --local   (usa a silver de data/silver/internacao)
 """
+import argparse
 import io
 import logging
 import sys
@@ -16,6 +20,8 @@ import pandas as pd
 import psycopg
 
 from src.database.conexao import conectar
+from src.nuvem import silver_azure
+from src.nuvem.bronze_azure import cliente_do_conteiner
 
 log = logging.getLogger(__name__)
 
@@ -24,6 +30,7 @@ SQL = RAIZ / "sql"
 PADROES = RAIZ / "data" / "referencia" / "padroes_qualidade_ar.csv"
 SILVER_SIH = RAIZ / "data" / "silver" / "internacao"
 CHAVE = ["data_internacao", "municipio_residencia", "grupo", "faixa_etaria", "eletiva"]
+COLUNAS = CHAVE + ["mes_incompleto", "obito"]
 
 
 def contar_por_dia(silver: pd.DataFrame) -> pd.DataFrame:
@@ -41,7 +48,7 @@ def ler_silver_sih(pasta: Path = SILVER_SIH) -> pd.DataFrame:
     partes = sorted(pasta.glob("ano=*/internacoes.parquet"))
     if not partes:
         raise FileNotFoundError(f"silver de internações não encontrada em {pasta}; rode python -m src.transform.sih")
-    return pd.concat([pd.read_parquet(p, columns=CHAVE + ["mes_incompleto", "obito"], partitioning=None)
+    return pd.concat([pd.read_parquet(p, columns=COLUNAS, partitioning=None)
                       for p in partes], ignore_index=True)
 
 
@@ -64,9 +71,17 @@ def montar(conn: psycopg.Connection, silver_sih: pd.DataFrame, padroes: Path = P
 
 
 def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--local", action="store_true", help="lê a silver desta máquina, e não a do Azure")
+    args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    logging.getLogger("azure").setLevel(logging.WARNING)
     inicio = time.monotonic()
-    silver = ler_silver_sih()
+    if args.local:
+        silver = ler_silver_sih()
+    else:
+        silver, atual = silver_azure.ler_atual(cliente_do_conteiner(conteiner=silver_azure.CONTEINER), COLUNAS)
+        log.info("silver do Azure: %s, impressão digital %s", atual["versao"], atual["impressao"][:16])
     with conectar() as conn:
         log.info("%s internações na silver; montando a gold (pode levar alguns minutos)", len(silver))
         montar(conn, silver)

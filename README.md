@@ -58,6 +58,12 @@ Os arquivos originais ficam no Azure Blob Storage, na conta `stambientales`, con
 
 O workflow [Atualização do SIH/SUS](.github/workflows/atualiza-sih.yml) roda todo dia: compara o DATASUS com o manifesto, baixa o que é novo ou foi republicado, grava no Azure e abre um PR com o manifesto atualizado ([ADR 0011](docs/decisoes/0011-sih-processado-na-nuvem.md)). Também pode ser disparado à mão, na aba *Actions*; o campo `filtro` baixa de novo os meses indicados e confere o SHA-256.
 
+Quando o manifesto muda na `main`, o workflow [Silver do SIH/SUS](.github/workflows/silver-sih.yml) refaz a silver das internações na nuvem e a publica no contêiner `silver`. Para ver a versão publicada:
+
+```powershell
+python -m src.nuvem.silver_azure mostrar
+```
+
 ## Banco de dados
 
 O banco é o `ambiental_es` (PostgreSQL/PostGIS) do [chuva-es](https://github.com/renanricardosilva/chuva-es#banco-de-dados), num modelo dimensional. O ar tem um esquema próprio, `ar`, e compartilha as dimensões ([ADR 0005](docs/decisoes/0005-banco-compartilhado-com-o-chuva-es.md)):
@@ -186,6 +192,12 @@ Montar a camada gold, depois da carga e da silver das internações ([ADR 0009](
 
 ```powershell
 python -m src.database.gold
+```
+
+As internações vêm da silver publicada no Azure (peça antes o `az login`). Sem acesso à conta, monte a silver no computador e use `--local`:
+
+```powershell
+python -m src.database.gold --local
 ```
 
 A tabela principal é a `ar.mv_gold_dia`, com uma linha por dia.
