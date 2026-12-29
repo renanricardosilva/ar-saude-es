@@ -11,12 +11,12 @@ O banco `ambiental_es` roda no computador do PO. Em 29/12/2026 ele ocupa 2.601 M
 
 Conferido antes de decidir, em 29/12/2026:
 
-- **Região e tamanho:** `Standard_B1ms` aparece na lista de tamanhos do Chile Central para a assinatura Azure for Students (`az postgres flexible-server list-skus`).
-- **Custo:** com a região Chile Central, a tela de criação do portal estima US$ 22,52 por mês (US$ 17,37 de computação e US$ 5,15 de disco) e marca como gratuitas 750 horas de B1ms e 32 GB por mês. O mês mais longo tem 744 horas. No Canada Central, a mesma configuração sairia por US$ 17,56.
+- **Região e tamanho:** a primeira escolha foi o Chile Central, onde já estão a bronze e a silver. O tamanho `Standard_B1ms` aparece na lista da região (`az postgres flexible-server list-skus`), mas a criação falhou com `RegionalAllocationFailed`: não havia capacidade. Estar na lista mostra o que a região oferece, não o que ela tem disponível.
+- **Custo:** a tela de criação do portal estima, por mês, US$ 17,56 no Canada Central (US$ 13,50 de computação e US$ 4,06 de disco) e US$ 22,52 no Chile Central. Nas duas, marca como gratuitas 750 horas de B1ms e 32 GB por mês. O mês mais longo tem 744 horas.
 
 ## Decisão
 
-1. **Azure Database for PostgreSQL, servidor flexível**, no Chile Central e no grupo `rg-ambiental-es`: PostgreSQL 18, `Standard_B1ms` (1 vCore, 2 GiB), 32 GiB de disco, sem alta disponibilidade.
+1. **Azure Database for PostgreSQL, servidor flexível**, no Canada Central (PO) e no grupo `rg-ambiental-es`: PostgreSQL 18, `Standard_B1ms` (1 vCore, 2 GiB), 32 GiB de disco, sem alta disponibilidade.
 2. **Sempre ligado** (PO). Com a gratuidade, desligar não economiza, e painel e automações não dependem de alguém ligar o servidor.
 3. **Acesso só do IP do PO**, por regra de firewall, com senha (PO). A opção "permitir serviços do Azure" fica desligada.
 4. **Conexão criptografada e com o servidor conferido** (`sslmode=verify-full`): o certificado é verificado antes de a senha ser enviada. O código não aceita modo mais fraco.
@@ -29,10 +29,11 @@ Conferido antes de decidir, em 29/12/2026:
 
 | Alternativa | Por que não |
 | :--- | :--- |
-| Ligar só quando usar | Sem cobrança, não economiza. Pagando, cerca de 80 h por mês sairiam por uns US$ 7, porque o disco é cobrado mesmo com o servidor parado; e o Azure religa sozinho um servidor parado há 7 dias |
+| Ligar só quando usar | Sem cobrança, não economiza. Pagando, cerca de 80 h por mês sairiam por uns US$ 5,50, porque o disco é cobrado mesmo com o servidor parado; e o Azure religa sozinho um servidor parado há 7 dias |
 | Liberar os serviços do Azure no firewall | Abriria a porta de rede para recursos de outros clientes do Azure; restaria só a senha |
 | Rede privada | É a mais segura, mas exige VPN e pode ter custo extra |
-| Canada Central | Sairia US$ 4,96 por mês mais barato sem a gratuidade, mas com ela o custo é o mesmo, e o banco ficaria longe da bronze e da silver, com cobrança pela transferência entre regiões |
+| Esperar capacidade no Chile Central | Fica mais perto e junto da bronze e da silver, mas sem prazo, e a cópia do banco (#60) depende do servidor. Numa região no limite, um servidor desligado também pode ter dificuldade para voltar |
+| Outro tamanho no Chile Central | O aviso de gratuidade é para o B1ms |
 | Manter o banco só no computador | Não serve painel nem boletim automático |
 
 ## Limites
@@ -40,6 +41,7 @@ Conferido antes de decidir, em 29/12/2026:
 - **A gratuidade ainda não está provada.** O aviso do portal é um indício; a prova é a análise de custos dos primeiros dias. Ela também tem prazo: 12 meses, segundo a página da oferta para estudantes.
 - **O IP da casa do PO pode mudar.** A conexão passa a falhar por tempo esgotado, e a regra precisa ser atualizada no portal.
 - **O GitHub Actions não alcança o servidor.** Automatizar a gold vai exigir rever o item 3.
+- **O banco e o Blob ficam em regiões diferentes.** Consultas pequenas e repetidas ficam mais lentas, e o que passar direto de uma região para a outra é cobrado. Hoje a gold passa pelo computador do PO, e a silver das internações tem cerca de 20 MB.
 - **PostGIS:** a documentação do Azure indica a versão 3.6.1, um pouco anterior à do computador. A cópia (#60) confere se há efeito.
 - Este servidor ainda não substitui o banco local: a cópia e a conferência são da #60.
 
