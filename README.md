@@ -186,6 +186,12 @@ psql -U postgres -d ambiental_es -f sql/01_esquema_ar.sql
 python -m src.database.carga_ramqar
 ```
 
+Copiar o banco do computador para o Azure e conferir tabela por tabela (linhas, somas e impressão digital do conteúdo). O banco do computador só é lido; o plano para trocar um pelo outro está em [`docs/troca-do-banco.md`](docs/troca-do-banco.md):
+
+```powershell
+python -m src.database.copia_azure copiar
+```
+
 Quem carregou o banco antes de 23/12/2026 precisa converter o CO para ppm, uma única vez, antes da próxima carga:
 
 ```powershell
@@ -205,6 +211,8 @@ As internações vêm da silver publicada no Azure (peça antes o `az login`). S
 ```powershell
 python -m src.database.gold --local
 ```
+
+Com `--azure`, a gold é montada no banco do Azure, e não no do computador.
 
 A tabela principal é a `ar.mv_gold_dia`, com uma linha por dia.
 
