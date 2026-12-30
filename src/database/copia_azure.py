@@ -109,11 +109,15 @@ def copiar(origem: psycopg.Connection, destino: psycopg.Connection, tls: dict[st
 
 
 def refazer(banco: str) -> None:
-    """Apaga o banco do Azure, com confirmação digitada, para a cópia recomeçar do zero."""
-    print(f"Isto apaga o banco {banco} do servidor {parametros_azure()['host']}. O do computador não muda.")
-    if input("Digite o nome do banco para confirmar: ").strip() != banco:
-        raise SystemExit("Nome diferente: nada foi apagado.")
+    """Apaga o banco do Azure, com confirmação digitada, para a cópia recomeçar do zero.
+
+    A senha é pedida antes, escondida. Se a confirmação viesse primeiro, seria fácil
+    digitar a senha nela, que aparece na tela.
+    """
     with conectar_azure("postgres") as conn:
+        print(f"Isto apaga o banco {banco} do servidor {parametros_azure()['host']}. O do computador não muda.")
+        if input(f"Para confirmar, digite {banco} (não é a senha; o texto aparece na tela): ").strip() != banco:
+            raise SystemExit("Nome diferente: nada foi apagado.")
         conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(banco)))
         criar_banco(conn, banco)
     with conectar_azure() as conn:

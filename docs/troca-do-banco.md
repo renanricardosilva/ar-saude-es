@@ -41,4 +41,4 @@ O firewall só aceita o IP do PO. Qualquer coisa fora do computador dele, como o
 
 Para consultar, o Azure serve: a resposta vem em menos de meio segundo. Montar a gold leva cerca de nove vezes mais. Se isso incomodar, a saída é montar a gold no computador e copiar o resultado, ou aumentar o servidor só durante a carga, o que tem custo.
 
-**Defeito conhecido, igual nos dois bancos:** duas medições com o código de falha `-9999` entraram como válidas (MP10 em Cidade Continental, 04/05/2021; O₃ em Laranjeiras, 02/03/2026). A silver está certa: a regra mudou em 23/12/2026, e a carga pulou os arquivos por serem os mesmos. A cópia precisa ser refeita depois da correção.
+**Defeito corrigido no mesmo dia (#78):** uma medição com o código de falha `-9999` estava nos dois bancos como válida (MP10 em Cidade Continental, 04/05/2021). O banco do computador foi corrigido e aprovado contra a silver (14.319.291 linhas iguais), e a cópia foi refeita em 10,2 minutos e aprovada de novo.
