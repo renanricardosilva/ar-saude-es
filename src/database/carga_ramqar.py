@@ -8,8 +8,12 @@ Passos:
 3. atualiza o período com medições de cada estação.
 
 A carga é idempotente: a chave é estação + parâmetro + hora, e rodar de novo
-não duplica nada. Um arquivo já carregado com o mesmo SHA-256 é pulado (use
---forcar para recarregar).
+não duplica nada. Um arquivo é pulado quando a planilha original e o conteúdo da
+silver são os da última carga dele; se a regra de leitura mudou, ele é recarregado.
+Só são gravadas as linhas novas ou diferentes, e saem as que a silver deixou de ter.
+
+    python -m src.database.carga_ramqar              # carrega o que mudou
+    python -m src.database.carga_ramqar --conferir   # compara o banco com a silver, sem gravar
 """
 import argparse
 import csv
@@ -20,6 +24,7 @@ import sys
 import time
 from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 import psycopg
 import pyarrow as pa
@@ -35,12 +40,25 @@ log = logging.getLogger(__name__)
 RAIZ = Path(__file__).resolve().parents[2]
 REFERENCIA = RAIZ / "data" / "referencia"
 SILVER = RAIZ / "data" / "silver" / "medicao_horaria" / "fonte=ramqar"
+SQL_PREPARO = RAIZ / "sql" / "05_banco_igual_a_silver.sql"
 BRONZE = RAIZ / "data" / "bronze" / "ramqar" / "rgv"
 FONTE = "IEMA"
 
 # Colunas da silver que vão para o banco, na ordem da tabela temporária
 COLUNAS = ["id_estacao", "parametro", "unidade", "hora_inicio_utc", "valor_bruto", "flag",
            "classe_flag", "valor_validado", "censurado", "origem"]
+
+
+class Mudancas(NamedTuple):
+    """O que uma carga fez: linhas lidas da silver e quantas mudaram o banco."""
+    linhas: int
+    novas: int
+    alteradas: int
+    apagadas: int
+
+    @property
+    def total(self) -> int:
+        return self.novas + self.alteradas + self.apagadas
 
 
 class ErroDeCarga(Exception):
@@ -197,7 +215,9 @@ def cadastrar_parametros(conn: psycopg.Connection, parametros: list[dict]) -> No
 
 # --- fatos -------------------------------------------------------------------
 
+# RETURNING só devolve o que foi gravado; xmax = 0 distingue a linha nova da alterada
 UPSERT = """
+    WITH gravadas AS (
     INSERT INTO ar.f_medicao_ar (id_estacao, id_variavel, hora_inicio_utc, valor_bruto, flag,
                                  classe_flag, valor_validado, censurado, origem, id_carga)
     SELECT e.id_estacao, v.id_variavel, s.hora_inicio_utc, s.valor_bruto, s.flag,
@@ -210,19 +230,47 @@ UPSERT = """
         valor_validado = EXCLUDED.valor_validado, censurado = EXCLUDED.censurado,
         origem = EXCLUDED.origem, id_carga = EXCLUDED.id_carga
     -- o dado validado nunca é substituído pelo preliminar (ADR 0003)
-    WHERE ar.f_medicao_ar.origem = 'preliminar' OR EXCLUDED.origem = 'validado'
+    WHERE (ar.f_medicao_ar.origem = 'preliminar' OR EXCLUDED.origem = 'validado')
+      AND (ar.f_medicao_ar.valor_bruto, ar.f_medicao_ar.flag, ar.f_medicao_ar.classe_flag,
+           ar.f_medicao_ar.valor_validado, ar.f_medicao_ar.censurado, ar.f_medicao_ar.origem)
+          IS DISTINCT FROM (EXCLUDED.valor_bruto, EXCLUDED.flag, EXCLUDED.classe_flag,
+                            EXCLUDED.valor_validado, EXCLUDED.censurado, EXCLUDED.origem)
+    RETURNING (xmax = 0) AS nova)
+    SELECT count(*) FILTER (WHERE nova), count(*) FILTER (WHERE NOT nova) FROM gravadas
+"""
+
+# Linhas que vieram deste arquivo numa carga anterior e não estão mais na silver
+APAGAR = """
+    DELETE FROM ar.f_medicao_ar AS m USING ar.manifesto_ingestao AS c
+    WHERE c.id_carga = m.id_carga AND c.fonte = 'ramqar' AND c.arquivo_origem = %(arquivo)s
+      AND NOT EXISTS (
+          SELECT 1 FROM carga AS s
+          JOIN public.dim_estacao AS e ON e.codigo = s.id_estacao AND e.id_fonte = %(id_fonte)s
+          JOIN ar.dim_variavel_ar AS v ON v.parametro = s.parametro
+          WHERE e.id_estacao = m.id_estacao AND v.id_variavel = m.id_variavel
+            AND s.hora_inicio_utc = m.hora_inicio_utc)
 """
 
 
-def ja_carregado(conn: psycopg.Connection, arquivo: str, hash_: str) -> bool:
-    return conn.execute(
-        "SELECT 1 FROM ar.manifesto_ingestao WHERE fonte = 'ramqar' AND arquivo_origem = %s AND sha256 = %s",
-        (arquivo, hash_)).fetchone() is not None
+def preparar_banco(conn: psycopg.Connection) -> None:
+    """Coluna e restrição que a carga usa (sql/05); não muda nada se já existirem."""
+    conn.execute(SQL_PREPARO.read_text(encoding="utf-8"))
+
+
+def ja_carregado(conn: psycopg.Connection, arquivo: str, hash_: str, conteudo: str) -> bool:
+    """A última carga deste arquivo foi da mesma planilha e com o mesmo conteúdo na silver?"""
+    ultima = conn.execute("""
+        SELECT sha256, sha256_conteudo FROM ar.manifesto_ingestao
+        WHERE fonte = 'ramqar' AND arquivo_origem = %s ORDER BY id_carga DESC LIMIT 1""", (arquivo,)).fetchone()
+    return ultima == (hash_, conteudo)
 
 
 def carregar_arquivo(conn: psycopg.Connection, partes: list[Path], bronze: Path = BRONZE,
-                     forcar: bool = False) -> int | None:
-    """Carrega um arquivo de origem numa única transação. Devolve as linhas, ou None se pulou."""
+                     forcar: bool = False, gravar: bool = True) -> Mudancas | None:
+    """Carrega um arquivo de origem numa única transação. Devolve o que mudou, ou None se pulou.
+
+    Com gravar=False, faz a mesma carga e a desfaz no fim: é a conferência do banco com a silver.
+    """
     tabela = ler_partes(partes)
     origens = pc.unique(tabela["arquivo_origem"]).to_pylist()
     if len(origens) != 1:
@@ -230,17 +278,20 @@ def carregar_arquivo(conn: psycopg.Connection, partes: list[Path], bronze: Path 
     arquivo = origens[0]
 
     hash_, hash_de = sha_do_original(arquivo, partes, bronze, ler_manifesto())
-    if not forcar and ja_carregado(conn, arquivo, hash_):
-        log.info("%s: já carregado com o mesmo SHA-256, pulado", arquivo)
+    linhas_csv = para_csv(tabela)
+    conteudo = hashlib.sha256(linhas_csv).hexdigest()
+    if gravar and not forcar and ja_carregado(conn, arquivo, hash_, conteudo):
+        log.info("%s: sem mudança desde a última carga, pulado", arquivo)
         return None
 
     horas = tabela["hora_inicio_utc"]
-    with conn.transaction():
+    with conn.transaction(force_rollback=not gravar):
         id_carga = conn.execute("""
-            INSERT INTO ar.manifesto_ingestao (fonte, arquivo_origem, sha256, hash_de, linhas, inicio_utc, fim_utc)
-            VALUES ('ramqar', %s, %s, %s, %s, %s, %s) RETURNING id_carga
+            INSERT INTO ar.manifesto_ingestao (fonte, arquivo_origem, sha256, hash_de, linhas, inicio_utc, fim_utc,
+                                                sha256_conteudo)
+            VALUES ('ramqar', %s, %s, %s, %s, %s, %s, %s) RETURNING id_carga
         """, (arquivo, hash_, hash_de, tabela.num_rows,
-              pc.min(horas).as_py(), pc.max(horas).as_py())).fetchone()[0]
+              pc.min(horas).as_py(), pc.max(horas).as_py(), conteudo)).fetchone()[0]
         conn.execute("""
             CREATE TEMP TABLE carga (
                 id_estacao text, parametro text, unidade text, hora_inicio_utc timestamptz,
@@ -249,7 +300,8 @@ def carregar_arquivo(conn: psycopg.Connection, partes: list[Path], bronze: Path 
             ) ON COMMIT DROP
         """)
         with conn.cursor().copy("COPY carga FROM STDIN (FORMAT csv)") as copy:
-            copy.write(para_csv(tabela))
+            copy.write(linhas_csv)
+        conn.execute("ANALYZE carga")
 
         # Conferências antes de gravar: tudo precisa bater com as dimensões
         desconhecidos = conn.execute("""
@@ -269,8 +321,45 @@ def carregar_arquivo(conn: psycopg.Connection, partes: list[Path], bronze: Path 
         if unidades:
             raise ErroDeCarga(f"{arquivo}: unidade diferente da dimensão (parâmetro, silver, banco): {unidades}")
 
-        conn.execute(UPSERT, {"id_carga": id_carga, "id_fonte": id_da_fonte(conn)})
-    return tabela.num_rows
+        chaves = {"id_carga": id_carga, "id_fonte": id_da_fonte(conn), "arquivo": arquivo}
+        novas, alteradas = conn.execute(UPSERT, chaves).fetchone()
+        apagadas = conn.execute(APAGAR, chaves).rowcount
+    return Mudancas(tabela.num_rows, novas, alteradas, apagadas)
+
+
+def validar_restricao(conn: psycopg.Connection) -> bool:
+    """Confere se nenhuma linha antiga guarda código de falha como valor válido."""
+    try:
+        conn.execute("ALTER TABLE ar.f_medicao_ar VALIDATE CONSTRAINT f_medicao_ar_sem_codigo_de_falha")
+    except psycopg.errors.CheckViolation:
+        log.warning("ainda há código de falha como valor válido; rode a carga sem --filtro")
+        return False
+    return True
+
+
+def conferir(conn: psycopg.Connection, grupos: dict[str, list[Path]], completa: bool = True) -> int:
+    """Compara o banco com a silver, arquivo por arquivo, sem gravar. Devolve quantas linhas diferem."""
+    diferencas = lidas = 0
+    for nome, partes in grupos.items():
+        m = carregar_arquivo(conn, partes, gravar=False)
+        diferencas += m.total
+        lidas += m.linhas
+        (log.error if m.total else log.info)(
+            "%s %s: %s linhas; no banco, %s faltam, %s diferem e %s sobram",
+            "DIFERE" if m.total else "igual ", nome, mil(m.linhas), mil(m.novas), mil(m.alteradas), mil(m.apagadas))
+    if completa:
+        no_banco = conn.execute("SELECT count(*) FROM ar.f_medicao_ar WHERE origem = 'validado'").fetchone()[0]
+        if no_banco != lidas:
+            log.error("DIFERE total: %s linhas na silver e %s no banco", mil(lidas), mil(no_banco))
+            diferencas = max(diferencas, abs(no_banco - lidas))
+    log.log(logging.ERROR if diferencas else logging.INFO, "%s",
+            f"Banco reprovado: {mil(diferencas)} linhas diferem da silver" if diferencas
+            else f"Banco aprovado: {mil(lidas)} linhas iguais às da silver")
+    return diferencas
+
+
+def mil(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
 
 
 def atualizar_periodos(conn: psycopg.Connection) -> None:
@@ -288,6 +377,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--filtro", help="carrega só os arquivos com este trecho no nome (ex.: 2024)")
     parser.add_argument("--forcar", action="store_true", help="recarrega arquivos já carregados")
+    parser.add_argument("--conferir", action="store_true", help="compara o banco com a silver, sem gravar nada")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -297,30 +387,37 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     with conectar() as conn:
+        preparar_banco(conn)
+        if args.conferir:
+            return 1 if conferir(conn, grupos, completa=not args.filtro) else 0
         with conn.transaction():
             sem_municipio = cadastrar_estacoes(conn, ler_estacoes())
             cadastrar_parametros(conn, ler_parametros())
         if sem_municipio:
             log.warning("Estações sem município (a dim_municipio do chuva-es está carregada?): %s", sem_municipio)
 
-        total, inicio = 0, time.monotonic()
+        total, inicio = Mudancas(0, 0, 0, 0), time.monotonic()
         for nome, partes in grupos.items():
             t0 = time.monotonic()
-            linhas = carregar_arquivo(conn, partes, forcar=args.forcar)
-            if linhas is not None:
-                total += linhas
-                log.info("%s: %s linhas em %.0f s", nome, f"{linhas:,}".replace(",", "."), time.monotonic() - t0)
+            m = carregar_arquivo(conn, partes, forcar=args.forcar)
+            if m is not None:
+                total = Mudancas(*(a + b for a, b in zip(total, m)))
+                log.info("%s: %s linhas em %.0f s; %s novas, %s alteradas, %s apagadas", nome, mil(m.linhas),
+                         time.monotonic() - t0, mil(m.novas), mil(m.alteradas), mil(m.apagadas))
         with conn.transaction():
             atualizar_periodos(conn)
-        if total:
+        if total.total:
             # Libera o espaço das linhas substituídas (recargas) e atualiza as estatísticas do planejador
             conn.execute("VACUUM (ANALYZE) ar.f_medicao_ar")
+
+        validar_restricao(conn)
 
         n, tamanho = conn.execute("""
             SELECT count(*), pg_size_pretty(pg_total_relation_size('ar.f_medicao_ar')) FROM ar.f_medicao_ar
         """).fetchone()
-    log.info("%s linhas carregadas em %.0f s; a ar.f_medicao_ar tem %s linhas e ocupa %s (com índices)",
-             f"{total:,}".replace(",", "."), time.monotonic() - inicio, f"{n:,}".replace(",", "."), tamanho)
+    log.info("%s linhas lidas em %.0f s: %s novas, %s alteradas e %s apagadas; a ar.f_medicao_ar tem %s linhas e ocupa %s "
+             "(com índices)", mil(total.linhas), time.monotonic() - inicio, mil(total.novas), mil(total.alteradas),
+             mil(total.apagadas), mil(n), tamanho)
     return 0
 
 

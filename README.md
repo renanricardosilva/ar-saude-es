@@ -186,6 +186,12 @@ psql -U postgres -d ambiental_es -f sql/01_esquema_ar.sql
 python -m src.database.carga_ramqar
 ```
 
+A carga pula os arquivos que não mudaram na silver. Para comparar o banco com a silver, sem gravar medições:
+
+```powershell
+python -m src.database.carga_ramqar --conferir
+```
+
 Copiar o banco do computador para o Azure e conferir tabela por tabela (linhas, somas e impressão digital do conteúdo). O banco do computador só é lido; o plano para trocar um pelo outro está em [`docs/troca-do-banco.md`](docs/troca-do-banco.md):
 
 ```powershell

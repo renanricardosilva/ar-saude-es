@@ -33,7 +33,10 @@ O volume também pesa. A silver de 2001 a jun/2025 tem 13.258.881 linhas (confer
    - COPY para uma tabela temporária, conferência contra as dimensões e upsert pela chave;
    - estação, parâmetro ou unidade que não batem com as dimensões fazem a carga daquele arquivo parar sem gravar nada;
    - o dado validado nunca é substituído pelo preliminar (ADR 0003);
-   - um arquivo já carregado com o mesmo SHA-256 é pulado, e `--forcar` recarrega.
+   - um arquivo é pulado quando a planilha original **e o conteúdo da silver** são os da última carga dele, e `--forcar` recarrega. Até 30/12/2026, só a planilha contava: quando a regra de leitura mudou, em 23/12, o banco ficou com dois `-9999` que a silver já descartava (#78);
+   - só são gravadas as linhas novas ou diferentes, e as que saíram da silver saem do banco;
+   - o banco recusa `99999` e `-9999` como valor validado;
+   - `--conferir` faz a mesma carga e a desfaz no fim, o que mostra quantas linhas do banco diferem da silver.
 6. **Carga completa** da silver (decisão do PO), com o tamanho medido antes numa carga de um ano.
 
 ## Alternativas consideradas

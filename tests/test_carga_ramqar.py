@@ -131,6 +131,7 @@ def conn():
         c.execute("TRUNCATE ar.f_medicao_ar, ar.manifesto_ingestao, ar.dim_estacao_ar, ar.dim_variavel_ar")
         c.execute("DELETE FROM public.dim_estacao WHERE id_fonte = (SELECT id_fonte FROM public.dim_fonte WHERE sigla = 'IEMA')")
         c.execute("DELETE FROM public.dim_municipio WHERE nome LIKE 'Teste %'")
+        carga.preparar_banco(c)
         carga.cadastrar_estacoes(c, carga.ler_estacoes(REFERENCIA))
         carga.cadastrar_parametros(c, carga.ler_parametros(REFERENCIA))
         yield c
@@ -157,11 +158,11 @@ DUAS_HORAS = [
 
 
 def test_carga_e_idempotente(conn, tmp_path):
-    assert carregar(conn, silver(DUAS_HORAS), tmp_path) == 3
+    assert carregar(conn, silver(DUAS_HORAS), tmp_path) == (3, 3, 0, 0)
     antes = medicoes(conn)
     assert len(antes) == 3
-    assert carregar(conn, silver(DUAS_HORAS), tmp_path) is None  # mesmo SHA-256: pulado
-    assert carregar(conn, silver(DUAS_HORAS), tmp_path, forcar=True) == 3
+    assert carregar(conn, silver(DUAS_HORAS), tmp_path) is None  # nada mudou: pulado
+    assert carregar(conn, silver(DUAS_HORAS), tmp_path, forcar=True) == (3, 0, 0, 0)
     assert medicoes(conn) == antes  # recarga não duplica nem muda nada
     linhas = conn.execute("SELECT arquivo_origem, hash_de, linhas FROM ar.manifesto_ingestao ORDER BY id_carga").fetchall()
     assert linhas == [("RAMQAr_teste.xlsx", "silver", 3)] * 2
@@ -261,3 +262,62 @@ def test_periodo_da_estacao_considera_so_valores_validos(conn, tmp_path):
         JOIN public.dim_estacao AS e USING (id_estacao) WHERE e.codigo = 'RGV1'
     """).fetchone()
     assert rgv1 == (hora("2023-12-31T23:00"), hora("2023-12-31T23:00"))  # a hora com IF não conta
+
+
+# --- banco igual à silver (#78) -----------------------------------------------------
+
+def carregar_com_bronze(conn, tabela, pasta, **opcoes):
+    """Com a planilha original presente: o SHA-256 dela não muda quando a regra muda."""
+    bronze = pasta / "bronze"
+    bronze.mkdir(exist_ok=True)
+    (bronze / "RAMQAr_teste.xlsx").write_bytes(b"planilha original")
+    return carga.carregar_arquivo(conn, gravar(tabela, pasta), bronze=bronze, **opcoes)
+
+
+def test_regra_nova_recarrega_a_mesma_planilha(conn, tmp_path):
+    antiga = [dict(DUAS_HORAS[0], valor_bruto=-500.0)] + DUAS_HORAS[1:]
+    carregar_com_bronze(conn, silver(antiga), tmp_path)
+    nova = [dict(DUAS_HORAS[0], valor_bruto=-500.0, valor_validado=None)] + DUAS_HORAS[1:]
+    assert carregar_com_bronze(conn, silver(nova), tmp_path) == (3, 0, 1, 0)
+    assert medicoes(conn)[0][3:6] == (-500.0, None, None)
+    assert carregar_com_bronze(conn, silver(nova), tmp_path) is None
+
+
+def test_carga_antiga_sem_impressao_do_conteudo_e_refeita(conn, tmp_path):
+    carregar_com_bronze(conn, silver(DUAS_HORAS), tmp_path)
+    conn.execute("UPDATE ar.manifesto_ingestao SET sha256_conteudo = NULL")
+    assert carregar_com_bronze(conn, silver(DUAS_HORAS), tmp_path) == (3, 0, 0, 0)
+
+
+def test_voltar_a_uma_versao_anterior_tambem_recarrega(conn, tmp_path):
+    outra = [dict(DUAS_HORAS[0], valor_bruto=21.0)] + DUAS_HORAS[1:]
+    for versao, alteradas in ((DUAS_HORAS, 0), (outra, 1), (DUAS_HORAS, 1)):
+        assert carregar_com_bronze(conn, silver(versao), tmp_path).alteradas == alteradas
+    assert medicoes(conn)[0][3] == 20.0
+
+
+def test_linha_que_saiu_da_silver_sai_do_banco(conn, tmp_path):
+    carregar(conn, silver(DUAS_HORAS[:1]), tmp_path / "outro", nome="outro")
+    carregar(conn, silver(DUAS_HORAS, arquivo="B.xlsx"), tmp_path / "a", nome="B")
+    assert carregar(conn, silver(DUAS_HORAS[:2], arquivo="B.xlsx"), tmp_path / "b", nome="B") == (2, 0, 0, 1)
+    assert [m[:2] for m in medicoes(conn)] == [("RGV1", "MP10"), ("RGV1", "MP10")]  # a do outro arquivo fica
+
+
+@pytest.mark.parametrize("codigo", [99999.0, -9999.0])
+def test_banco_recusa_codigo_de_falha_como_valor(conn, tmp_path, codigo):
+    psycopg = pytest.importorskip("psycopg")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        carregar(conn, silver([dict(DUAS_HORAS[0], valor_bruto=codigo)]), tmp_path)
+    assert medicoes(conn) == []
+
+
+def test_conferencia_pega_a_diferenca_e_nao_grava(conn, tmp_path):
+    grupos = {"RAMQAr_teste": gravar(silver(DUAS_HORAS), tmp_path)}
+    assert carga.conferir(conn, grupos) == 3  # banco vazio: faltam todas
+    assert medicoes(conn) == [] and conn.execute("SELECT count(*) FROM ar.manifesto_ingestao").fetchone()[0] == 0
+    carregar(conn, silver(DUAS_HORAS), tmp_path)
+    assert carga.conferir(conn, grupos) == 0
+    conn.execute("UPDATE ar.f_medicao_ar SET valor_validado = valor_validado + 0.001 WHERE valor_bruto = 20")
+    antes = medicoes(conn)
+    assert carga.conferir(conn, grupos) == 1
+    assert medicoes(conn) == antes
