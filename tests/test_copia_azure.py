@@ -67,3 +67,35 @@ def test_banco_vazio_nao_e_aprovado(bancos, monkeypatch):
     monkeypatch.setattr(copia_azure, "relacoes", lambda conn: {})
     with pytest.raises(SystemExit, match="não tem tabelas"):
         copia_azure.conferir(*bancos)
+
+
+class ConexaoFalsa:
+    """Guarda os comandos, para ver o que seria executado no servidor."""
+    def __init__(self, eventos):
+        self.eventos = eventos
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def execute(self, comando, *_):
+        self.eventos.append(comando if isinstance(comando, str) else comando.as_string(None))
+
+
+@pytest.mark.parametrize("resposta, apaga", [("outro texto", False), ("ambiental_es", True)])
+def test_refazer_pede_a_senha_antes_e_so_apaga_com_o_nome_certo(monkeypatch, resposta, apaga):
+    eventos = []
+    monkeypatch.setattr(copia_azure, "parametros_azure", lambda: {"host": "servidor"})
+    monkeypatch.setattr(copia_azure, "conectar_azure", lambda banco=None: eventos.append("senha") or ConexaoFalsa(eventos))
+    monkeypatch.setattr(copia_azure, "criar_banco", lambda *_: None)
+    monkeypatch.setattr(copia_azure, "habilitar_postgis", lambda *_: None)
+    monkeypatch.setattr("builtins.input", lambda _: eventos.append("confirmação") or resposta)
+    if apaga:
+        copia_azure.refazer("ambiental_es")
+    else:
+        with pytest.raises(SystemExit, match="nada foi apagado"):
+            copia_azure.refazer("ambiental_es")
+    assert eventos[:2] == ["senha", "confirmação"]
+    assert any("DROP DATABASE" in e for e in eventos) is apaga
