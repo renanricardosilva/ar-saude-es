@@ -8,6 +8,7 @@ As internações vêm da silver publicada no Azure, lida para a memória (ADR 00
 
 Uso: python -m src.database.gold           (depois da carga da RAMQAr; precisa de az login)
      python -m src.database.gold --local   (usa a silver de data/silver/internacao)
+     python -m src.database.gold --azure   (monta no banco do Azure; ADR 0012)
 """
 import argparse
 import io
@@ -19,7 +20,7 @@ from pathlib import Path
 import pandas as pd
 import psycopg
 
-from src.database.conexao import conectar
+from src.database.conexao import conectar, conectar_azure
 from src.nuvem import silver_azure
 from src.nuvem.bronze_azure import cliente_do_conteiner
 
@@ -73,6 +74,7 @@ def montar(conn: psycopg.Connection, silver_sih: pd.DataFrame, padroes: Path = P
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--local", action="store_true", help="lê a silver desta máquina, e não a do Azure")
+    parser.add_argument("--azure", action="store_true", help="monta no banco do Azure, e não no do computador")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("azure").setLevel(logging.WARNING)
@@ -82,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         silver, atual = silver_azure.ler_atual(cliente_do_conteiner(conteiner=silver_azure.CONTEINER), COLUNAS)
         log.info("silver do Azure: %s, impressão digital %s", atual["versao"], atual["impressao"][:16])
-    with conectar() as conn:
+    with (conectar_azure if args.azure else conectar)() as conn:
         log.info("%s internações na silver; montando a gold (pode levar alguns minutos)", len(silver))
         montar(conn, silver)
         dias, de, ate, resp, circ, eletivas = conn.execute("""
