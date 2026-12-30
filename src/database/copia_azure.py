@@ -83,11 +83,11 @@ def conferir_extensoes(conn: psycopg.Connection) -> None:
 
 def copiar(origem: psycopg.Connection, destino: psycopg.Connection, tls: dict[str, str]) -> None:
     """Exporta o banco de origem para uma pasta temporária e restaura no destino."""
-    conferir_extensoes(origem)
     if not relacoes(origem):
         raise SystemExit("O banco do computador não tem tabelas: confira o PGDATABASE do .env.")
     if relacoes(destino):
         raise SystemExit("O banco do Azure já tem tabelas. Para apagar aquela cópia e refazer: copiar --refazer")
+    conferir_extensoes(origem)
     pg_dump, pg_restore = programa("pg_dump"), programa("pg_restore")
     servidor = origem.info.server_version // 10000
     if versao_principal(pg_dump) < servidor:
