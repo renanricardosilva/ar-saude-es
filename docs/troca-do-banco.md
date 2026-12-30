@@ -1,6 +1,6 @@
 # Plano da troca do banco para o Azure
 
-**Situação em 30/12/2026:** o servidor do Azure guarda uma cópia. O banco do computador do PO continua valendo, e só ele recebe cargas. A troca acontece quando o PO decidir (#60).
+**Situação em 30/12/2026:** o servidor do Azure guarda uma cópia. O banco do computador do PO continua valendo, e só ele recebe cargas. **Decisão do PO (30/12/2026):** a troca acontece quando o chuva-es terminar a sprint dele e os dois projetos puderem mudar juntos. O banco local fica guardado por mais uma sprint antes de ser apagado.
 
 O banco é compartilhado com o [chuva-es](https://github.com/renanricardosilva/chuva-es): a troca só vale quando os dois projetos mudarem juntos. Se um continuar gravando no computador, os bancos se separam.
 
@@ -27,3 +27,18 @@ O firewall só aceita o IP do PO. Qualquer coisa fora do computador dele, como o
 1. O banco do computador fica guardado, sem receber cargas, até o PO decidir apagá-lo.
 2. Para voltar, basta desfazer as mudanças da tabela acima.
 3. O que tiver sido carregado só no Azure depois da troca é recarregado no computador: as cargas são idempotentes e partem da bronze.
+
+## Resultado da cópia (30/12/2026)
+
+- **Cópia:** arquivo de 122 MB, restaurado em 10,5 minutos. As 31 tabelas e visões materializadas são iguais nos dois bancos, assim como as 33 visões, os 39 índices, as 137 restrições e as 8 sequências.
+- **Gold montada no Azure:** 9.343 dias, 144.276 respiratórias, 157.336 circulatórias e 76.926 eletivas, os mesmos números de 25/12/2026.
+
+| Tempo | Computador do PO | Azure |
+| :--- | ---: | ---: |
+| Montar a gold | 127 s | 1.165 s |
+| Um mês de medições horárias | 16 ms | 164 ms |
+| Série diária da gold (9.343 linhas) | 76 ms | 247 ms |
+
+Para consultar, o Azure serve: a resposta vem em menos de meio segundo. Montar a gold leva cerca de nove vezes mais. Se isso incomodar, a saída é montar a gold no computador e copiar o resultado, ou aumentar o servidor só durante a carga, o que tem custo.
+
+**Defeito conhecido, igual nos dois bancos:** duas medições com o código de falha `-9999` entraram como válidas (MP10 em Cidade Continental, 04/05/2021; O₃ em Laranjeiras, 02/03/2026). A silver está certa: a regra mudou em 23/12/2026, e a carga pulou os arquivos por serem os mesmos. A cópia precisa ser refeita depois da correção.
