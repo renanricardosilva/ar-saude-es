@@ -208,6 +208,8 @@ python -m src.database.gold --local
 
 A tabela principal é a `ar.mv_gold_dia`, com uma linha por dia.
 
+O notebook [`01-retrato-das-series`](notebooks/01-retrato-das-series.ipynb) mostra cada série sozinha, sem cruzar poluição e internações. Para rodá-lo de novo, é preciso a gold montada e a silver das internações no computador.
+
 Os testes rodam automaticamente em cada pull request, e a `main` só aceita mudanças com eles verdes.
 
 ## Método de trabalho
