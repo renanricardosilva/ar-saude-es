@@ -4,6 +4,7 @@
 - **Data:** 31/12/2026
 - **Decisões de:** Renan Ricardo Silva (PO)
 - **Issue:** #61
+- **Ajuste de período:** ainda em 31/12/2026, antes de qualquer resultado (PO): 2023 a jun/2025 passou de teste para o período principal, e a poeira vai até o dado mais recente
 
 ## Contexto
 
@@ -21,7 +22,8 @@ Com muitas escolhas possíveis (poluente, dias, idade, controles), quem escolhe 
 | :--- | :--- |
 | **Resultado principal** | MP10 × internações respiratórias não eletivas, todas as idades |
 | **Secundários em destaque** | PTS e MP2,5, por dia; **poeira sedimentável, por mês**, com PTS e MP10 na mesma conta |
-| **Período principal** | jan/2001 a fev/2020, com a explicação sobre a pandemia (abaixo) |
+| **Período principal** | jan/2001 a fev/2020 **e** jan/2023 a jun/2025, com cada trecho também separado e a explicação sobre a pandemia (abaixo) |
+| **Período da poeira** | abr/2009 a fev/2020 **e** jan/2023 até o mês mais recente com internações completas (hoje, jun/2026) |
 | **Dias depois da poluição** | Média do dia e dos cinco anteriores (0 a 5) |
 | **Dia 1º do mês** | Fora da análise diária. Na mensal, **conta no mês anterior** |
 | **O que conta como associação** | Três exigências juntas: intervalo, testes de sensibilidade e controles negativos |
@@ -34,10 +36,10 @@ Com muitas escolhas possíveis (poluente, dias, idade, controles), quem escolhe 
 
 | Poluente | Papel | Período |
 | :--- | :--- | :--- |
-| MP10 | Principal | jan/2001 a fev/2020 |
+| MP10 | Principal | jan/2001 a fev/2020 e jan/2023 a jun/2025 |
 | PTS | Secundário em destaque | jan/2001 a dez/2018. Não há dado de 2019 a 2022, e depois sobra uma estação |
-| MP2,5 | Secundário em destaque | jan/2015 a fev/2020, antes da falha e da mudança de nível (2014 tem só 112 dias) |
-| SO₂ | Secundário | jan/2001 a fev/2020 |
+| MP2,5 | Secundário em destaque | jan/2015 a fev/2020 e jan/2023 a jun/2025 (2014 tem só 112 dias). O nível muda entre os trechos, mas dias de um nunca são comparados com os do outro |
+| SO₂ | Secundário | jan/2001 a fev/2020 e jan/2023 a jun/2025 |
 
 **Modelo:** Poisson condicional com dispersão extra. Cada dia é comparado com os outros do **mesmo ano, mês e dia da semana**.
 
@@ -48,7 +50,7 @@ Com muitas escolhas possíveis (poluente, dias, idade, controles), quem escolhe 
 | Temperatura e umidade | Média de 0 a 3 dias, com curva suave de 3 graus de liberdade cada, medidas como a exposição |
 | Feriados | Indicador: nacionais, segunda e terça de Carnaval, Sexta-feira Santa, N. S. da Penha e Corpus Christi |
 | Datas administrativas | Sem o dia 1º |
-| Pandemia | Fora do período principal |
+| Pandemia | Mar/2020 a dez/2022 fora do período principal |
 
 **Medida de efeito:** variação percentual das internações por dia, com intervalo de 95%, por +10 µg/m³ (para comparar com outros estudos) e pela oscilação típica do poluente (para comparar os poluentes entre si).
 
@@ -57,13 +59,13 @@ Com muitas escolhas possíveis (poluente, dias, idade, controles), quem escolhe 
 O PO pediu que a poeira entre, mesmo numa comparação mais grosseira: ela é a maior demanda da sociedade sobre a qualidade do ar na região.
 
 - **Poeira:** cada ponto da RMPS dividido pela própria média do período; o valor do mês é a média dos pontos, com pelo menos cinco. Dois números, com todas as medições e só com as sem interferência (ADR 0010).
-- **PTS e MP10:** a mesma conta, com pelo menos 20 dias válidos por estação no mês.
-- **Período:** abr/2009 a fev/2020. São 113 meses com poeira, temperatura e umidade.
+- **PTS e MP10:** a mesma conta, com pelo menos 20 dias válidos por estação no mês. O PTS vai até dez/2018 e o MP10, até jun/2025, como na análise diária.
+- **Período:** abr/2009 a fev/2020 e jan/2023 a jun/2026. São 150 meses com poeira, temperatura e umidade. A RMPS já tem dados até set/2026, mas as internações dos últimos meses ainda chegam incompletas; quando fecharem, os meses novos entram, com a data da atualização registrada. A série da poeira sozinha é mostrada inteira, inclusive na pandemia.
 - **Internações do mês:** do dia 2 ao **dia 1º do mês seguinte**, divididas pelo número de dias. Além da data administrativa, uma internação no dia 1º reflete o ar dos dias anteriores, que são do mês que acabou.
 - **Modelo:** Poisson com dispersão extra, com controles de ano, mês do ano, temperatura e umidade. Sem o mês do ano, a conta sairia torta: a poeira é maior de setembro a dezembro, e as respiratórias, em abril e maio.
 - **Intervalo calibrado por simulação** (1.000 séries, autocorrelação de 0,45 entre meses). Com o erro usual, o modelo acusaria um efeito inexistente em cerca de 10% das vezes, e não 5%.
 - **Medida de efeito:** por +20% de poeira e pela oscilação típica.
-- **Também se responde, só com dados do ar:** nos meses com mais poeira no chão, há mais partículas no ar? No desenho, a correlação já sem ano e estação foi de 0,23 com PTS (0,00 a 0,40) e de 0,22 com MP10 (0,04 a 0,40).
+- **Também se responde, só com dados do ar:** nos meses com mais poeira no chão, há mais partículas no ar? No desenho, a correlação já sem ano e estação foi de 0,23 com PTS (0,01 a 0,41) e de 0,33 com MP10 (0,14 a 0,53).
 
 **O resultado mensal é sempre apresentado como indício**, mesmo que cumpra as exigências: um valor por mês não diz em que dia a poeira caiu, e meses diferem em muitas coisas além da poeira.
 
@@ -99,7 +101,8 @@ Os secundários são **todos** publicados, com quantos foram testados. Sozinhos,
 | ● | Sem os hospitais 2465752 e 2486199, onde se concentra o excesso do dia 1º |
 | ● | Temperatura com 6 graus de liberdade |
 | ● | MP10 ajustado por SO₂ |
-| ● | Com jan/2023 a jun/2025 no período |
+| ● | Só jan/2001 a fev/2020 |
+| | Só jan/2023 a jun/2025. É sempre publicado, mas não entra na regra do sinal: com 778 dias, o sinal pode virar por acaso |
 | | Cada defasagem de 0 a 5 dias, separada |
 | | Com a pandemia no período |
 | | Só 2001 a 2006, para comparar com Freitas 2016 |
@@ -109,15 +112,17 @@ Os secundários são **todos** publicados, com quantos foram testados. Sozinhos,
 
 ## A pandemia
 
-O período principal para em fevereiro de 2020, porque a pandemia mudou as internações por motivos que não são a poluição:
+O período principal pula de março de 2020 a dezembro de 2022, porque a pandemia mudou as internações por motivos que não são a poluição:
 
 - **Primeiro caíram, depois dispararam.** Contra a média do mesmo mês em 2015 a 2019, as respiratórias não eletivas foram de −35% em maio de 2020 a +109% em dezembro de 2020, com novo pico entre dez/2021 e jan/2022.
 - **O ar e a rotina mudaram juntos.** Circulação de pessoas, busca por hospital e vírus em circulação variaram nas mesmas semanas. O modelo não tem como separar cada um.
-- **Depois da pandemia, os dados também mudam.** Não há temperatura nem umidade em 2022; o MP2,5 volta em 2023 noutro nível; e, desde jul/2025, MP10 e MP2,5 têm quedas exatas de 20% e 30% ainda sem explicação.
+- **2022 também fica fora por falta de dados:** não há temperatura, umidade nem MP2,5.
 
-O custo de parar em 2020 é pequeno: incluir 2023 a jun/2025 quase não melhora a precisão. Os dois trechos voltam como testes, para mostrar se a resposta muda.
+**O buraco no meio não atrapalha a conta:** cada dia só é comparado com dias do mesmo mês e ano, e, na análise mensal, cada ano tem o seu próprio nível.
 
-**Consequência:** a resposta vale para o ar e os hospitais de 2001 a 2020. Ela não descreve a situação de hoje.
+**Por que parar em jun/2025:** desde jul/2025, MP10 e MP2,5 têm quedas exatas de 20% e 30% ainda sem explicação. A poeira vem de outra rede e segue até o dado mais recente.
+
+**Consequência:** só 11% dos dias do resultado principal são de 2023 em diante. Ele junta as duas épocas e pesa mais para o passado; sozinho, não prova o que acontece hoje. Por isso os trechos também são publicados separados.
 
 ## O que os dados conseguem detectar
 
@@ -125,14 +130,16 @@ Menor efeito que seria reconhecido em 80% das vezes:
 
 | Desenho | Dias ou meses | Por +10 µg/m³ | Na oscilação típica |
 | :--- | ---: | ---: | ---: |
-| MP10 × respiratórias | 6.081 dias | 3,1% | 1,8% (5,7 µg/m³) |
+| MP10 × respiratórias | 6.859 dias | 2,9% | 1,6% (5,7 µg/m³) |
+| MP10, só 2001 a fev/2020 | 6.081 dias | 3,1% | 1,8% (5,7 µg/m³) |
+| MP10, só 2023 a jun/2025 | 778 dias | 8,9% | 4,9% (5,6 µg/m³) |
 | PTS | 5.680 dias | 1,8% | 2,0% (10,7 µg/m³) |
-| MP2,5 (duas estações) | 1.704 dias | 14,9% | 3,6% (2,6 µg/m³) |
-| Poeira, por mês | 113 meses | não se aplica | 9,1% (de −21% a +21%) |
+| MP2,5 | 2.482 dias | 12,1% | 2,6% (2,3 µg/m³) |
+| Poeira, por mês | 150 meses | não se aplica | 6,8% (de −19% a +21%) |
 
 - **Um efeito como o de Freitas 2016** em Vitória (9,7%) seria reconhecido praticamente sempre.
 - **Um como o da Grande São Paulo** (1,4%, Gouveia 2017), em cerca de um quarto das vezes. Um resultado inconclusivo é, portanto, bem possível, e será publicado do mesmo jeito.
-- **O MP2,5 é secundário por falta de dados, e não de importância:** quanto menor a partícula, mais fundo ela chega no sistema respiratório ([relatório do IEMA sobre partículas sedimentadas](https://iema.es.gov.br/Media/iema/CQAI/Documentos/Relatorio_Final_Particulas_Sedimentaveis_RGV_revisado.pdf)), mas a série é curta.
+- **O MP2,5 é secundário por falta de dados, e não de importância:** quanto menor a partícula, mais fundo ela chega no sistema respiratório ([relatório do IEMA sobre partículas sedimentadas](https://iema.es.gov.br/Media/iema/CQAI/Documentos/Relatorio_Final_Particulas_Sedimentaveis_RGV_revisado.pdf)), mas a série é curta e, até 2020, vem de duas estações.
 
 ## Regras da rodada
 
@@ -144,8 +151,8 @@ Menor efeito que seria reconhecido em 80% das vezes:
 
 | Alternativa | Por que não |
 | :--- | :--- |
-| MP10 e MP2,5 com o mesmo peso | O MP2,5 tem menos de um terço dos dias; sozinho, quase sempre daria inconclusivo |
-| Período até jun/2025 | Quase não melhora a precisão e mistura épocas diferentes; fica como teste |
+| MP10 e MP2,5 com o mesmo peso | O MP2,5 tem pouco mais de um terço dos dias; sozinho, quase sempre daria inconclusivo |
+| Parar em fev/2020 | Foi a primeira escolha. Deixaria de fora os anos recentes sem ganho: a comparação é sempre dentro do mesmo mês. Fica como teste |
 | Média de 0 a 1 dia | Mais precisa, mas perde os efeitos tardios e não se compara com os estudos de Vitória |
 | Manter o dia 1º na análise diária | A mesma precisão, com internações comparadas com o ar do dia errado; fica como teste |
 | Só o intervalo de 95% como critério | Mais simples, mas aceita com facilidade um resultado causado por outro fator |

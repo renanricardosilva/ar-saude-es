@@ -8,7 +8,7 @@ Revisão curta para apoiar o método da análise ([ADR 0013](decisoes/0013-metod
 - **Fora daqui, os efeitos são menores.** Na Grande São Paulo, o conjunto dos municípios dá 1,4%.
 - **As respiratórias respondem com mais clareza que as circulatórias**, nos estudos brasileiros lidos.
 - **Sobre a poeira sedimentável, há um só estudo com internações em Vitória**, sem controle da estação do ano.
-- **O que este projeto acrescenta:** período mais longo (2001 a 2020), método publicado antes do resultado, controles negativos, e a poeira com os mesmos controles.
+- **O que este projeto acrescenta:** período mais longo (2001 a jun/2025, sem a pandemia), método publicado antes do resultado, controles negativos, e a poeira com os mesmos controles.
 
 ## Estudos na Grande Vitória
 
