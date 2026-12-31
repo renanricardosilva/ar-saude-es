@@ -10,13 +10,13 @@ Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com
 > **Status:** em construção.
 > **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2001 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); testes e integração contínua, com banco de teste.
 > **Para entender o projeto por dentro:** a [apostila](docs/apostila/README.md) explica os dados, os conceitos e as decisões, em oito capítulos curtos.
-> **Próximo passo:** análise das defasagens entre poluição e internações.
+> **Próximo passo:** primeira rodada da análise entre poluição e internações, com o [método fixado antes](docs/decisoes/0013-metodo-da-analise.md).
 
 ## Pergunta que a base vai responder
 
 Aumentos diários de material particulado (MP10 e MP2,5) na Grande Vitória estão associados a mais internações por doenças respiratórias nos dias seguintes, depois de considerar tendência, sazonalidade e clima?
 
-A engenharia vem primeiro: as camadas de dados são desenhadas para que essa pergunta possa ser respondida com rastreabilidade. A análise estatística entra numa etapa posterior.
+A engenharia vem primeiro: as camadas de dados são desenhadas para que essa pergunta possa ser respondida com rastreabilidade. A análise estatística entra numa etapa posterior, com o método publicado antes dos resultados ([ADR 0013](docs/decisoes/0013-metodo-da-analise.md)) e apoiado numa [revisão da literatura](docs/revisao-da-literatura.md). A poeira sedimentável, o "pó preto", entra numa comparação mensal à parte.
 
 ## Fontes de dados
 
@@ -224,6 +224,8 @@ A tabela principal é a `ar.mv_gold_dia`, com uma linha por dia.
 
 O notebook [`01-retrato-das-series`](notebooks/01-retrato-das-series.ipynb) mostra cada série sozinha, sem cruzar poluição e internações. Para rodá-lo de novo, é preciso a gold montada e a silver das internações no computador.
 
+O notebook [`02-desenho-da-analise`](notebooks/02-desenho-da-analise.ipynb) mostra que tamanho de efeito os dados conseguem detectar, com internações simuladas. Ele usa a gold e a silver da poeira sedimentável.
+
 Os testes rodam automaticamente em cada pull request, e a `main` só aceita mudanças com eles verdes.
 
 ## Método de trabalho
@@ -255,6 +257,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0010: Silver da poeira sedimentável](docs/decisoes/0010-silver-da-poeira-sedimentavel.md)
 - [ADR 0011: Internações processadas na nuvem](docs/decisoes/0011-sih-processado-na-nuvem.md)
 - [ADR 0012: Banco de dados no Azure](docs/decisoes/0012-postgresql-no-azure.md)
+- [ADR 0013: Método da análise entre poluição e internações](docs/decisoes/0013-metodo-da-analise.md)
 
 ## Limitações conhecidas
 
