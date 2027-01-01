@@ -127,6 +127,12 @@ Escritos em 01/01/2027, na #63, antes de qualquer resultado. Não mudam o métod
 | **Trechos separados** | Também para MP2,5, SO₂ e poeira, sempre que o trecho tiver dados |
 | **Oscilação típica** | Distância entre o primeiro e o terceiro quartil da exposição, nos dias de cada modelo |
 
+## Registro das rodadas
+
+| Data | O que rodou | Desvios | Resultado |
+| :--- | :--- | :--- | :--- |
+| 01/01/2027 (#63) | Tudo o que está previsto aqui, diário e mensal | Nenhum | [Indício, sem confirmação](../../notebooks/03-primeira-rodada.ipynb): +3,5% por +10 µg/m³ de MP10 (1,5 a 5,6), com os dois controles negativos mostrando efeito. Poeira mensal: inconclusivo |
+
 ## A pandemia
 
 O período principal pula de março de 2020 a dezembro de 2022, porque a pandemia mudou as internações por motivos que não são a poluição:
