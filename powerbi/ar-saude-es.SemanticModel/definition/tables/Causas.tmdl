@@ -1,0 +1,45 @@
+/// Causa da internação
+table Causas
+	lineageTag: fd83facf-26d0-585f-ad40-9173b14522ca
+
+	column grupo
+		dataType: string
+		isHidden
+		lineageTag: b288dd32-f327-5281-b6b5-af86f3ae3a45
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = User
+
+	column causa
+		dataType: string
+		lineageTag: cb2497ee-546c-52c6-9f41-7f3b60d0d122
+		summarizeBy: none
+		sourceColumn: causa
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4197c516-a44d-53e9-b1d0-e52b99842ea4
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	partition Causas = m
+		mode: import
+		source =
+				let
+				  Lista = #table(
+				    type table [grupo = text, causa = text, ordem = Int64.Type],
+				    {{"respiratoria", "Respiratórias", 1}, {"circulatoria", "Coração e circulação", 2}}
+				  )
+				in
+				  Lista
+
+	annotation PBI_ResultType = Table
+

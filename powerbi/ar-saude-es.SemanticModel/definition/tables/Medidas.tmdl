@@ -1,0 +1,234 @@
+table Medidas
+	lineageTag: e58ed064-9b2a-5670-b980-59adc5bf30c2
+
+	measure 'Valor do dia' =
+			
+			IF (
+			    HASONEVALUE ( Poluentes[parametro] ),
+			    MAX ( 'Ar por dia'[valor] )
+			)
+		formatString: #,0.0
+		lineageTag: 2952c0b5-ae96-5953-96cd-5e15dc38f6a7
+
+	measure 'Limite vigente' =
+			
+			IF (
+			    HASONEVALUE ( Poluentes[parametro] ),
+			    MAX ( 'Ar por dia'[limite] )
+			)
+		formatString: #,0
+		lineageTag: ebd6acb5-186d-5459-8e63-40f6d69fb608
+
+	measure 'Data do último limite' =
+			
+			CALCULATE (
+			    MAX ( 'Ar por dia'[data] ),
+			    KEEPFILTERS ( NOT ISBLANK ( 'Ar por dia'[limite] ) )
+			)
+		formatString: Short Date
+		lineageTag: a4012c66-4a02-53d5-b96d-4f9b1175d6d0
+
+	measure 'Limite no período' =
+			
+			VAR ultima = [Data do último limite]
+			VAR valor = CALCULATE ( MAX ( 'Ar por dia'[limite] ), 'Ar por dia'[data] = ultima )
+			VAR unidade = CALCULATE ( MAX ( 'Ar por dia'[unidade] ), 'Ar por dia'[data] = ultima )
+			RETURN
+			    IF ( ISBLANK ( ultima ), "não cadastrado", FORMAT ( valor, "0" ) & " " & unidade )
+		lineageTag: 85ee7dd7-5e65-56d7-87eb-9e63c53574ab
+
+	measure 'Norma do limite' =
+			
+			VAR ultima = [Data do último limite]
+			VAR norma = CALCULATE ( MAX ( 'Ar por dia'[limite_norma] ), 'Ar por dia'[data] = ultima )
+			VAR etapa = CALCULATE ( MAX ( 'Ar por dia'[limite_etapa] ), 'Ar por dia'[data] = ultima )
+			VAR media = CALCULATE ( MAX ( 'Ar por dia'[media] ), 'Ar por dia'[data] = ultima )
+			VAR periodo =
+			    SWITCH (
+			        media,
+			        "1h", "maior média de 1 hora do dia",
+			        "8h", "maior média de 8 horas do dia",
+			        "média de 24 horas"
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( ultima ),
+			        "Havia limite neste ano, mas de uma norma anterior, que o painel ainda não tem. Ele compara só a partir de 09/07/2024.",
+			        "Limite: " & [Limite no período] & ", " & periodo & " · " & norma & ", "
+			            & IF ( etapa = "PF", "padrão final", "etapa " & etapa )
+			    )
+		lineageTag: 32c49940-ec48-53b9-8232-9a6ace0edfd7
+
+	measure 'Dias acima do limite' =
+			
+			VAR dias =
+			    CALCULATE ( DISTINCTCOUNT ( 'Ar por dia'[data] ), KEEPFILTERS ( 'Ar por dia'[acima_do_limite] = TRUE () ) )
+			RETURN
+			    IF ( ISBLANK ( [Data do último limite] ), "não calculado", FORMAT ( dias + 0, "0" ) )
+		lineageTag: 92fc1a73-3255-5ae8-b93f-6d977b303c5a
+
+	measure 'Maior valor' =
+			
+			IF (
+			    HASONEVALUE ( Poluentes[parametro] ) && NOT ISBLANK ( MAX ( 'Ar por dia'[valor] ) ),
+			    FORMAT ( MAX ( 'Ar por dia'[valor] ), "0.0" ) & " " & MAX ( 'Ar por dia'[unidade] )
+			)
+		lineageTag: 4a6a2092-ddff-5d61-bd61-fe6b6feac3f6
+
+	measure 'Onde e quando' =
+			
+			VAR pior = TOPN ( 1, 'Ar por dia', 'Ar por dia'[valor], DESC, 'Ar por dia'[data], ASC )
+			VAR estacao = MAXX ( pior, RELATED ( 'Estações'[nome_estacao] ) )
+			VAR dia = MAXX ( pior, 'Ar por dia'[data] )
+			RETURN
+			    IF ( NOT ISBLANK ( dia ), estacao & ", " & FORMAT ( dia, "dd/mm/yyyy" ) )
+		lineageTag: 0fdeb1df-d640-5743-b9d3-be1b679e6ed1
+
+	measure 'Parcela do limite' =
+			
+			MAXX (
+			    FILTER ( 'Ar por dia', NOT ISBLANK ( 'Ar por dia'[limite] ) ),
+			    DIVIDE ( 'Ar por dia'[valor], 'Ar por dia'[limite] )
+			)
+		formatString: 0%
+		lineageTag: 0fa6fd03-5faa-533e-ba5a-87cad71bd05b
+
+	measure 'Cor da parcela' =
+			
+			IF ( [Parcela do limite] > 1, "#E0A23A", "#4FA3F7" )
+		lineageTag: f6c03894-78ac-538a-8673-d33d52a85c5c
+
+	measure 'Estações no dia' =
+			
+			DISTINCTCOUNT ( 'Ar por dia'[estacao] )
+		formatString: 0
+		lineageTag: 8d7f04e4-c180-5a18-ae42-394d55868b42
+
+	measure 'Estações com dado no dia' =
+			
+			VAR ultimo = CALCULATE ( MAX ( 'Ar por dia'[data] ), ALL ( 'Ar por dia' ), ALL ( Poluentes ), ALL ( 'Estações' ), ALL ( 'Calendário' ) )
+			RETURN
+			    IF ( MAX ( 'Calendário'[data] ) <= ultimo, [Estações no dia] + 0 )
+		formatString: 0
+		lineageTag: 92e4438e-05ae-5e2c-b80f-1827933a6d78
+
+	measure 'Estações por dia' =
+			
+			VAR ultimo = CALCULATE ( MAX ( 'Ar por dia'[data] ), ALL ( 'Ar por dia' ), ALL ( Poluentes ), ALL ( 'Estações' ), ALL ( 'Calendário' ) )
+			VAR dias = FILTER ( VALUES ( 'Calendário'[data] ), 'Calendário'[data] <= ultimo )
+			VAR minimo = MINX ( dias, [Estações no dia] + 0 )
+			VAR maximo = MAXX ( dias, [Estações no dia] + 0 )
+			RETURN
+			    IF ( minimo = maximo, FORMAT ( maximo, "0" ), FORMAT ( minimo, "0" ) & " a " & FORMAT ( maximo, "0" ) )
+		lineageTag: 50cd4238-7720-5dff-9fcb-1254edfeb6a3
+
+	measure 'Dados do ar até' =
+			
+			FORMAT ( CALCULATE ( MAX ( 'Ar por dia'[data] ), ALL ( 'Ar por dia' ), ALL ( Poluentes ), ALL ( 'Estações' ), ALL ( 'Calendário' ) ), "dd/mm/yyyy" )
+		lineageTag: eae10816-1436-537a-bb55-5f56b5bf13d4
+
+	measure 'Título do ar' =
+			
+			VAR estacao = SELECTEDVALUE ( 'Estações'[nome_estacao] )
+			RETURN
+			    SELECTEDVALUE ( Poluentes[sigla], "Poluente" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ", dia a dia: "
+			        & IF ( ISBLANK ( estacao ), "o maior valor entre as estações", "estação " & estacao )
+			        & " (" & MAX ( 'Ar por dia'[unidade] ) & ")"
+		lineageTag: 90a2836e-2563-5879-aa52-dc6236852fb9
+
+	measure 'Limite do gráfico' =
+			
+			VAR ultima = [Data do último limite]
+			RETURN
+			    CALCULATE ( MAX ( 'Ar por dia'[limite] ), 'Ar por dia'[data] = ultima )
+		formatString: #,0
+		lineageTag: 9d354287-f1f1-59b8-8508-01274abc4770
+
+	measure 'Título das estações' =
+			
+			SELECTEDVALUE ( Poluentes[sigla], "Poluente" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ": o maior valor de cada estação"
+			    & IF ( ISBLANK ( [Data do último limite] ), "", " (linha tracejada = limite)" )
+		lineageTag: 01be8c73-6b94-5448-a43b-98d537bcfcbe
+
+	measure Internações =
+			
+			SUM ( 'Internações por dia'[nao_eletivas] )
+		formatString: #,0
+		lineageTag: e0f47dba-35e6-56b8-a0e8-bbf8e1179574
+
+	measure 'Dias com internações completas' =
+			
+			VAR ultimo = CALCULATE ( MAX ( 'Internações por dia'[data] ), ALL ( 'Internações por dia' ), ALL ( Causas ), ALL ( 'Faixas etárias' ), ALL ( 'Calendário' ) )
+			RETURN
+			    COUNTROWS ( FILTER ( VALUES ( 'Calendário'[data] ), 'Calendário'[data] <= ultimo ) )
+		formatString: 0
+		lineageTag: bbd7399d-f3cc-5cba-a952-f707ccabe728
+
+	measure 'Internações por dia (média)' =
+			
+			DIVIDE ( [Internações], [Dias com internações completas] )
+		formatString: #,0.0
+		lineageTag: c4177bb0-39af-5e55-ae75-63e686256a7b
+
+	measure 'Média de 2015 a 2019' =
+			
+			CALCULATE ( [Internações por dia (média)], 'Calendário'[ano] IN { 2015, 2016, 2017, 2018, 2019 } )
+		formatString: #,0.0
+		lineageTag: 59090d35-e1e2-5346-9204-23becd11d9b0
+
+	measure 'Mês com mais internações' =
+			
+			VAR meses = FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Calendário', 'Calendário'[mes], 'Calendário'[mes_nome] ), "@media", [Internações por dia (média)] ), NOT ISBLANK ( [@media] ) )
+			VAR pior = TOPN ( 1, meses, [@media], DESC )
+			RETURN
+			    MAXX ( pior, 'Calendário'[mes_nome] ) & " (" & FORMAT ( MAXX ( pior, [@media] ), "0.0" ) & ")"
+		lineageTag: d5d027af-8af3-5b55-b6a2-4d4b3df4ce55
+
+	measure 'Mês com menos internações' =
+			
+			VAR meses = FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Calendário', 'Calendário'[mes], 'Calendário'[mes_nome] ), "@media", [Internações por dia (média)] ), NOT ISBLANK ( [@media] ) )
+			VAR melhor = TOPN ( 1, meses, [@media], ASC )
+			RETURN
+			    MAXX ( melhor, 'Calendário'[mes_nome] ) & " (" & FORMAT ( MAXX ( melhor, [@media] ), "0.0" ) & ")"
+		lineageTag: 5695277a-cd00-52e3-88e6-64c314e46ae4
+
+	measure 'Internações até' =
+			
+			FORMAT ( CALCULATE ( MAX ( 'Internações por dia'[data] ), ALL ( 'Internações por dia' ), ALL ( Causas ), ALL ( 'Faixas etárias' ), ALL ( 'Calendário' ) ), "mmm/yyyy" )
+		lineageTag: 6a3bb011-d701-548f-a3c2-b04c02325f66
+
+	measure 'Título mês a mês' =
+			
+			SELECTEDVALUE ( Causas[causa], "Todas as causas" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] )
+			    & ": internações por dia em cada mês, contra a média de 2015 a 2019"
+		lineageTag: a85c29ec-c44a-54df-917b-821dd924c14a
+
+	measure 'Título da série' =
+			
+			SELECTEDVALUE ( Causas[causa], "Todas as causas" ) & ": internações por dia, mês a mês, desde 2001"
+		lineageTag: 41816a52-c193-5642-8687-179c78230530
+
+	measure 'Título das idades' =
+			
+			SELECTEDVALUE ( Causas[causa], "Todas as causas" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ": internações por dia, por idade"
+		lineageTag: 53da749c-343b-5b33-9836-5b50a37831a6
+
+	measure 'Painel atualizado em' =
+			
+			FORMAT ( MAX ( 'Atualização'[atualizado_em] ), "dd/mm/yyyy" )
+		lineageTag: 361d9929-5ea1-587f-b5f1-74359571eb33
+
+	column apagar
+		isHidden
+		formatString: 0
+		lineageTag: efbd9bad-c754-516e-ad97-c0a88a898886
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [apagar]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = calculated
+		mode: import
+		source = ROW ( "apagar", BLANK () )
+

@@ -8,7 +8,7 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2001 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); testes e integração contínua, com banco de teste.
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2001 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); painel no Power BI, em duas páginas; testes e integração contínua, com banco de teste.
 > **Para entender o projeto por dentro:** a [apostila](docs/apostila/README.md) explica os dados, os conceitos e as decisões, em oito capítulos curtos.
 > **Próximo passo:** primeira rodada da análise entre poluição e internações, com o [método fixado antes](docs/decisoes/0013-metodo-da-analise.md).
 
@@ -17,6 +17,16 @@ Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com
 Aumentos diários de material particulado (MP10 e MP2,5) na Grande Vitória estão associados a mais internações por doenças respiratórias nos dias seguintes, depois de considerar tendência, sazonalidade e clima?
 
 A engenharia vem primeiro: as camadas de dados são desenhadas para que essa pergunta possa ser respondida com rastreabilidade. A análise estatística entra numa etapa posterior, com o método publicado antes dos resultados ([ADR 0013](docs/decisoes/0013-metodo-da-analise.md)) e apoiado numa [revisão da literatura](docs/revisao-da-literatura.md). A poeira sedimentável, o "pó preto", entra numa comparação mensal à parte.
+
+## Painel
+
+Duas páginas no Power BI, para a sociedade e a imprensa, cada uma com uma pergunta ([ADR 0015](docs/decisoes/0015-painel-no-power-bi.md)). Ar e internações ficam separados de propósito: a relação entre os dois é uma análise à parte, com método publicado antes dos resultados.
+
+![Página do ar, com o MP10 em 2026: um dia acima do limite de 100 µg/m³, em 05/05/2026, na estação do Ibes, em Vila Velha; as outras sete estações ficaram abaixo](docs/img/painel-ar.png)
+
+![Página das internações respiratórias em 2025: 6.064 no ano, 16,6 por dia, com mais em maio e menos em janeiro; por idade, menores de 5 anos e pessoas com 60 anos ou mais concentram a maior parte](docs/img/painel-internacoes.png)
+
+Dados do ar até 31/10/2026 e das internações até jul/2026. "Acima do limite" é um cálculo do projeto com dados públicos, e não uma declaração oficial.
 
 ## Fontes de dados
 
@@ -224,6 +234,12 @@ Com `--azure`, a gold é montada no banco do Azure, e não no do computador.
 
 A tabela principal é a `ar.mv_gold_dia`, com uma linha por dia.
 
+Abrir o painel (Power BI Desktop, no Windows, com a gold montada) e clicar em *Atualizar*. O endereço do banco é o parâmetro `Servidor` do modelo:
+
+```powershell
+Invoke-Item powerbi\ar-saude-es.pbip
+```
+
 O notebook [`01-retrato-das-series`](notebooks/01-retrato-das-series.ipynb) mostra cada série sozinha, sem cruzar poluição e internações. Para rodá-lo de novo, é preciso a gold montada e a silver das internações no computador.
 
 O notebook [`02-desenho-da-analise`](notebooks/02-desenho-da-analise.ipynb) mostra que tamanho de efeito os dados conseguem detectar, com internações simuladas. Ele usa a gold e a silver da poeira sedimentável.
@@ -261,9 +277,11 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0012: Banco de dados no Azure](docs/decisoes/0012-postgresql-no-azure.md)
 - [ADR 0013: Método da análise entre poluição e internações](docs/decisoes/0013-metodo-da-analise.md)
 - [ADR 0014: Planilhas do IEMA direto na nuvem](docs/decisoes/0014-planilhas-do-iema-na-nuvem.md)
+- [ADR 0015: Painel no Power BI](docs/decisoes/0015-painel-no-power-bi.md)
 
 ## Limitações conhecidas
 
+- Os limites de qualidade do ar anteriores a 09/07/2024 ainda não estão cadastrados; nos anos anteriores, o painel não diz se houve ultrapassagem.
 - A cobertura varia muito entre estações e poluentes. Em 2024, algumas estações da Grande Vitória não têm nenhum dado válido de material particulado.
 - A API do IQAr traz um único poluente por estação (o que define o índice) e dado preliminar, sujeito a correção na publicação validada.
 - O formato dos arquivos da RAMQAr muda ao longo dos anos (`.xls` até 2017, páginas web em 2018 e 2019, divisão por semestre e formato novo em 2025).

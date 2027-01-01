@@ -24,3 +24,7 @@ data/bronze/iqar_api/
 
 # Tabelas de referência pequenas, versionadas de propósito
 !data/referencia/*.csv
+
+# Power BI Project: cópia local dos dados e configurações da máquina
+powerbi/**/.pbi/cache.abf
+powerbi/**/.pbi/localSettings.json

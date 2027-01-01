@@ -1,0 +1,52 @@
+/// Estações da rede automática da Grande Vitória, com o município
+table Estações
+	lineageTag: 2064b978-925f-5724-81b2-9ede807e1140
+
+	column estacao
+		dataType: string
+		isHidden
+		lineageTag: 998c3b4d-e155-5df3-991d-1a919756506e
+		summarizeBy: none
+		sourceColumn: estacao
+
+		annotation SummarizationSetBy = User
+
+	column nome_estacao
+		dataType: string
+		lineageTag: df040f95-8ad3-5ac8-babc-6aad67388c73
+		summarizeBy: none
+		sourceColumn: nome_estacao
+
+		annotation SummarizationSetBy = User
+
+	partition Estações = m
+		mode: import
+		source =
+				let
+				  Nomes = #table(
+				    type table [codigo = text, nome_publico = text],
+				    {
+				      {"RGV1", "Laranjeiras (Serra)"},
+				      {"RGV2", "Carapina (Serra)"},
+				      {"RGV3", "Jardim Camburi (Vitória)"},
+				      {"RGV4", "Enseada do Suá (Vitória)"},
+				      {"RGV5", "Centro (Vitória)"},
+				      {"RGV6", "Ibes (Vila Velha)"},
+				      {"RGV7", "Centro (Vila Velha)"},
+				      {"RGV8", "Vila Capixaba (Cariacica)"},
+				      {"RGV9", "Cidade Continental (Serra)"},
+				      {"RGV10", "Ponta Formosa (Vitória)"},
+				      {"RGV11", "Ilha do Boi (Vitória)"}
+				    }
+				  ),
+				  Codigos = Table.Distinct(Table.SelectColumns(#"Ar por dia", {"estacao"})),
+				  Juntas = Table.NestedJoin(Codigos, {"estacao"}, Nomes, {"codigo"}, "n", JoinKind.LeftOuter),
+				  Abertas = Table.ExpandTableColumn(Juntas, "n", {"nome_publico"}),
+				  // uma estação nova aparece pelo código até ganhar nome aqui
+				  Nome = Table.AddColumn(Abertas, "nome_estacao", each if [nome_publico] = null then [estacao] else [nome_publico], type text),
+				  Colunas = Table.SelectColumns(Nome, {"estacao", "nome_estacao"})
+				in
+				  Colunas
+
+	annotation PBI_ResultType = Table
+

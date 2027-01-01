@@ -1,0 +1,80 @@
+/// Todos os dias, de 2001 até o fim do ano do último dado do ar
+table Calendário
+	lineageTag: bbb6c9c5-d9cd-5d8b-adaf-497ea56894f0
+
+	column data
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 2be7511e-9d81-5f69-a113-976c3cfec43b
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: a6a12a94-d78a-585c-ac9b-5c32687ed768
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 61f1c5d2-3628-536a-9343-71748554382b
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column mes_nome
+		dataType: string
+		lineageTag: 5bef921b-9b10-5dea-a3aa-c19c01ab9a9c
+		summarizeBy: none
+		sourceColumn: mes_nome
+		sortByColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column mes_abrev
+		dataType: string
+		lineageTag: eecd161b-4d23-52e2-b043-a8cb05ff3d8c
+		summarizeBy: none
+		sourceColumn: mes_abrev
+		sortByColumn: mes
+
+		annotation SummarizationSetBy = User
+
+	column inicio_mes
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: cc1f50d9-1132-5ba9-8c39-08e761f82401
+		summarizeBy: none
+		sourceColumn: inicio_mes
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Calendário = m
+		mode: import
+		source =
+				let
+				  Ultimo = List.Max(Table.Column(#"Ar por dia", "data")),
+				  Inicio = #date(2001, 1, 1),
+				  Fim = #date(Date.Year(Ultimo), 12, 31),
+				  Dias = Table.FromList(List.Dates(Inicio, Duration.Days(Fim - Inicio) + 1, #duration(1, 0, 0, 0)), Splitter.SplitByNothing(), type table [data = date]),
+				  Ano = Table.AddColumn(Dias, "ano", each Date.Year([data]), Int64.Type),
+				  Mes = Table.AddColumn(Ano, "mes", each Date.Month([data]), Int64.Type),
+				  Nome = Table.AddColumn(Mes, "mes_nome", each Text.Lower(Date.MonthName([data], "pt-BR")), type text),
+				  Abrev = Table.AddColumn(Nome, "mes_abrev", each Text.Start([mes_nome], 3), type text),
+				  InicioMes = Table.AddColumn(Abrev, "inicio_mes", each Date.StartOfMonth([data]), type date)
+				in
+				  InicioMes
+
+	annotation PBI_ResultType = Table
+

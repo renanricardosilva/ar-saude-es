@@ -1,0 +1,51 @@
+/// Faixas do banco reunidas em quatro grupos
+table 'Faixas etárias'
+	lineageTag: 641d2d24-4961-5474-b186-9b0077a42948
+
+	column ordem_faixa
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3bba0b1f-88c4-5841-aab0-10eae0ce7299
+		summarizeBy: none
+		sourceColumn: ordem_faixa
+
+		annotation SummarizationSetBy = User
+
+	column faixa
+		dataType: string
+		lineageTag: ed227b88-7fd0-5090-b4d9-49ac56cb60cb
+		summarizeBy: none
+		sourceColumn: faixa
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 78c35d04-0fc6-576e-8476-86d2c62693df
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	partition 'Faixas etárias' = m
+		mode: import
+		source =
+				let
+				  Lista = #table(
+				    type table [ordem_faixa = Int64.Type, faixa = text, ordem = Int64.Type],
+				    {
+				      {1, "Menos de 5 anos", 1}, {2, "Menos de 5 anos", 1},
+				      {3, "5 a 19 anos", 2}, {4, "5 a 19 anos", 2},
+				      {5, "20 a 59 anos", 3}, {6, "20 a 59 anos", 3},
+				      {7, "60 anos ou mais", 4}, {8, "60 anos ou mais", 4}, {9, "60 anos ou mais", 4}
+				    }
+				  )
+				in
+				  Lista
+
+	annotation PBI_ResultType = Table
+

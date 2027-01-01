@@ -1,0 +1,23 @@
+/// Quando o painel foi atualizado
+table Atualização
+	lineageTag: be677764-0456-5460-9c2d-ad8ec7e79e12
+
+	column atualizado_em
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1c743888-9bfe-5338-a631-0d9c2cf818a9
+		summarizeBy: none
+		sourceColumn: atualizado_em
+
+		annotation SummarizationSetBy = User
+
+	partition Atualização = m
+		mode: import
+		source =
+				let
+				  Agora = #table(type table [atualizado_em = datetime], {{DateTime.LocalNow()}})
+				in
+				  Agora
+
+	annotation PBI_ResultType = Table
+

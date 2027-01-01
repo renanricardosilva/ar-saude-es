@@ -1,0 +1,56 @@
+/// Internações do SUS de residentes em Vitória, Serra, Vila Velha e Cariacica, por dia, causa e faixa etária; só meses completos (ar.vw_gold_internacao_dia)
+table 'Internações por dia'
+	lineageTag: 14219955-80b8-55b4-b91d-82e158e3f12c
+
+	column data
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 8d462495-ec70-5159-984c-266fe4bea458
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column grupo
+		dataType: string
+		isHidden
+		lineageTag: 06a8dc5a-9ebe-5535-9e50-09586c5d4d57
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = User
+
+	column ordem_faixa
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7ee35efe-b2f1-58f1-bcdc-414b5d80b166
+		summarizeBy: none
+		sourceColumn: ordem_faixa
+
+		annotation SummarizationSetBy = User
+
+	column nao_eletivas
+		dataType: int64
+		formatString: 0
+		lineageTag: b1d11ce6-c3ab-5478-b144-a3fd5e16ea88
+		summarizeBy: none
+		sourceColumn: nao_eletivas
+
+		annotation SummarizationSetBy = User
+
+	partition 'Internações por dia' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database(Servidor, Banco),
+				  Visao = Origem{[Schema = "ar", Item = "vw_gold_internacao_dia"]}[Data],
+				  Colunas = Table.SelectColumns(Visao, {"data", "grupo", "ordem_faixa", "nao_eletivas"})
+				in
+				  Colunas
+
+	annotation PBI_ResultType = Table
+

@@ -15,6 +15,7 @@ O banco é compartilhado com o [chuva-es](https://github.com/renanricardosilva/c
 | Onde | Hoje | Depois |
 | :--- | :--- | :--- |
 | **ar-saude-es** | `.env` aponta para `localhost`; `--azure` escolhe a nuvem | A conexão do Azure vira a padrão no código |
+| **ar-saude-es, Power BI** | Parâmetro `Servidor` do modelo, com `localhost` | Trocar o parâmetro |
 | **chuva-es, cargas** | `.env` com `PGHOST=localhost` | Endereço do servidor, usuário e `PGSSLMODE` |
 | **chuva-es, dbt** | `dbt/profiles.yml` lê `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` e `PGDATABASE` | As mesmas variáveis; falta acrescentar `sslmode` ao arquivo |
 | **chuva-es, Power BI** | `PostgreSQL.Database("localhost", "ambiental_es")` escrito em cada tabela do modelo | Trocar o endereço em todas, de preferência por um parâmetro |

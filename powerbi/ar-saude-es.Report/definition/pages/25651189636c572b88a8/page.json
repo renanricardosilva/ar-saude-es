@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "25651189636c572b88a8",
+  "displayName": "Quando as pessoas mais se internam?",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "720efe1836a1532d85bb",
+      "target": "e853450f89fa591e9bf6",
+      "type": "NoFilter"
+    }
+  ]
+}

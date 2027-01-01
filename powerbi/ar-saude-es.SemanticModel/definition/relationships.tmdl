@@ -1,0 +1,24 @@
+relationship d4cb3482-32e9-563e-b7a2-08e032b52215
+	fromColumn: 'Ar por dia'.data
+	toColumn: Calendário.data
+
+relationship fe04c565-3017-5930-965e-2eaff4b1fe0f
+	fromColumn: 'Ar por dia'.parametro
+	toColumn: Poluentes.parametro
+
+relationship e4019ca6-dbd9-592b-9376-5ba45054c311
+	fromColumn: 'Ar por dia'.estacao
+	toColumn: Estações.estacao
+
+relationship 66b980f3-ce8e-5f54-aa80-455fd97d34d9
+	fromColumn: 'Internações por dia'.data
+	toColumn: Calendário.data
+
+relationship fc975881-9bea-5303-990f-9a21fa733c43
+	fromColumn: 'Internações por dia'.grupo
+	toColumn: Causas.grupo
+
+relationship a1491066-374c-5c79-8367-00b01c212122
+	fromColumn: 'Internações por dia'.ordem_faixa
+	toColumn: 'Faixas etárias'.ordem_faixa
+
