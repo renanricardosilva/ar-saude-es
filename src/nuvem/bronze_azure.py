@@ -9,10 +9,14 @@ arquivo: caminho, tamanho, SHA-256, data do arquivo, origem e data do envio.
 A autenticação usa a identidade de quem roda o script (`az login` na máquina
 do PO; credencial federada no GitHub Actions), sem chave guardada. O envio é
 idempotente: um blob que já existe com o mesmo SHA-256 não é enviado de novo.
+
+Nenhuma versão se perde: antes de um arquivo ser trocado, o conteúdo antigo é copiado
+para `anteriores/<início do SHA-256>/<caminho>` e fica registrado no manifesto.
 """
 import argparse
 import csv
 import hashlib
+import io
 import logging
 import sys
 from dataclasses import dataclass
@@ -37,6 +41,7 @@ ORIGEM = {
 }
 CAMPOS = ["caminho", "fonte", "bytes", "sha256", "modificado_em_utc", "origem", "enviado_em_utc"]
 IGNORAR = {".gitkeep", "desktop.ini", "Thumbs.db"}
+ANTERIORES = "anteriores/"
 
 
 @dataclass
@@ -129,11 +134,72 @@ def blob_existente(conteiner, caminho: str) -> tuple[str | None, str]:
     return props.metadata.get("sha256"), quando
 
 
+def caminho_anterior(caminho: str, sha: str) -> str:
+    """Onde fica guardada uma versão antiga de um arquivo da bronze."""
+    return f"{ANTERIORES}{sha[:12]}/{caminho}"
+
+
+def original_de(anterior: str) -> str:
+    """Caminho que a versão antiga tinha: o inverso de caminho_anterior."""
+    return anterior.split("/", 2)[2]
+
+
+def aposentar(manifesto: dict[str, dict], caminho: str) -> str:
+    """Tira o arquivo da lista dos vigentes e o registra entre os anteriores."""
+    linha = manifesto.pop(caminho)
+    novo = caminho_anterior(caminho, linha["sha256"])
+    manifesto[novo] = {**linha, "caminho": novo}
+    return novo
+
+
+def substituidos(prefixo: str, manifesto: dict[str, dict] | None = None) -> set[str]:
+    """Caminhos que já foram vigentes e não são mais (outro arquivo tomou o lugar)."""
+    manifesto = ler_manifesto() if manifesto is None else manifesto
+    antigos = {original_de(c) for c in manifesto if c.startswith(ANTERIORES)}
+    return {c for c in antigos if c.startswith(prefixo) and c not in manifesto}
+
+
+def guardar_anteriores(conteiner, manifesto: dict[str, dict]) -> int:
+    """Copia para `anteriores/` o que o manifesto registra lá e ainda não está. Devolve quantos."""
+    copiados = 0
+    for caminho in sorted(c for c in manifesto if c.startswith(ANTERIORES)):
+        esperado = manifesto[caminho]["sha256"]
+        if blob_existente(conteiner, caminho)[0] == esperado:
+            continue
+        dados = conteiner.download_blob(original_de(caminho)).readall()
+        if hashlib.sha256(dados).hexdigest() != esperado:
+            raise OSError(f"{original_de(caminho)}: o conteúdo no Azure não é a versão antiga registrada no manifesto")
+        conteiner.upload_blob(caminho, io.BytesIO(dados), overwrite=True, metadata={"sha256": esperado})
+        copiados += 1
+        log.info("versão anterior guardada: %s", caminho)
+    return copiados
+
+
+def juntar_manifestos(atual: dict[str, dict], do_pr: dict[str, dict], fontes: set[str]) -> dict[str, dict]:
+    """O manifesto atual, com as linhas das fontes dadas trocadas pelas do PR aberto.
+
+    Mais de um workflow mexe no manifesto: cada um só pode trazer do próprio PR as suas
+    fontes, ou desfaria o que o outro já levou à main."""
+    resto = {c: l for c, l in atual.items() if l["fonte"] not in fontes}
+    return resto | {c: l for c, l in do_pr.items() if l["fonte"] in fontes}
+
+
 def enviar(arquivos: list[Arquivo], conteiner, manifesto: dict[str, dict]) -> tuple[int, int]:
     """Envia o que falta ou mudou; atualiza o manifesto. Devolve (enviados, iguais)."""
     enviados = iguais = 0
     for arquivo in arquivos:
+        if caminho_anterior(arquivo.caminho, arquivo.sha256) in manifesto:
+            log.warning("não enviado, é uma versão antiga: %s. Traga a atual com copia_local trazer.", arquivo.caminho)
+            continue
         sha_remoto, quando_remoto = blob_existente(conteiner, arquivo.caminho)
+        if sha_remoto and sha_remoto != arquivo.sha256:
+            # primeiro guarda a versão antiga; se a cópia falhar, nada é sobrescrito
+            antiga = {**linha_do_manifesto(arquivo, quando_remoto), **manifesto.get(arquivo.caminho, {})}
+            if antiga["sha256"] != sha_remoto:
+                antiga |= {"sha256": sha_remoto, "bytes": ""}
+            novo = caminho_anterior(arquivo.caminho, sha_remoto)
+            manifesto[novo] = {**antiga, "caminho": novo}
+            guardar_anteriores(conteiner, {novo: manifesto[novo]})
         if sha_remoto == arquivo.sha256:
             iguais += 1
             # se o manifesto local não tem a data (envio anterior interrompido), usa a do blob
@@ -157,10 +223,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--so-manifesto", action="store_true",
                         help="só calcula os hashes e mostra o que seria enviado, sem acessar o Azure")
+    parser.add_argument("--juntar", type=Path, metavar="CSV",
+                        help="traz de outro manifesto as linhas das --fontes, sem acessar o Azure")
+    parser.add_argument("--fontes", nargs="+", default=[], help="fontes de --juntar (ex.: ramqar rmps)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     # o SDK do Azure registra cada requisição HTTP em INFO; só os avisos interessam
     logging.getLogger("azure").setLevel(logging.WARNING)
+
+    if args.juntar:
+        gravar_manifesto(juntar_manifestos(ler_manifesto(), ler_manifesto(args.juntar), set(args.fontes)))
+        return 0
 
     arquivos = listar_bronze()
     total = sum(a.bytes for a in arquivos)
@@ -172,7 +245,9 @@ def main(argv: list[str] | None = None) -> int:
 
     manifesto = ler_manifesto()
     try:
-        enviados, iguais = enviar(arquivos, cliente_do_conteiner(), manifesto)
+        conteiner = cliente_do_conteiner()
+        guardar_anteriores(conteiner, manifesto)
+        enviados, iguais = enviar(arquivos, conteiner, manifesto)
     finally:
         # grava o que já subiu mesmo se o envio cair no meio; rodar de novo retoma
         gravar_manifesto(manifesto)

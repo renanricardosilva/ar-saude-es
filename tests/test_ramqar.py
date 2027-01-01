@@ -265,3 +265,12 @@ def test_ler_grade_xlsx(tmp_path):
     grade = ramqar.ler_grade(caminho)
     assert grade[0][0] == "Data e Hora"
     assert grade[1] == [datetime(2024, 1, 1, 0, 30), 1.5]
+
+
+def test_planilha_substituida_sai_da_silver(tmp_path):
+    for ano, nome in (("2025", "medicoes-rgv-a-31-10-2026"), ("2026", "medicoes-rgv-a-31-10-2026"), ("2026", "medicoes-rgv-a-30-11-2026")):
+        pasta = tmp_path / "fonte=ramqar" / f"ano={ano}"
+        pasta.mkdir(parents=True, exist_ok=True)
+        (pasta / f"{nome}.parquet").write_bytes(b"")
+    assert ramqar.retirar_substituidas({"medicoes-rgv-a-31-10-2026.xlsx"}, tmp_path) == 2
+    assert [p.stem for p in tmp_path.rglob("*.parquet")] == ["medicoes-rgv-a-30-11-2026"]
