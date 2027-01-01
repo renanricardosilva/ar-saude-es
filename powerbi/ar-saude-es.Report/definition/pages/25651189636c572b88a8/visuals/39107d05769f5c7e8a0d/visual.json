@@ -27,8 +27,8 @@
                 }
               },
               "queryRef": "Medidas.Mês com menos internações",
-              "nativeQueryRef": "Mês com menos",
-              "displayName": "Mês com menos"
+              "nativeQueryRef": "Mês com menos, por dia",
+              "displayName": "Mês com menos, por dia"
             }
           ]
         }
@@ -94,6 +94,20 @@
           },
           "selector": {
             "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Medidas.Mês com menos internações"
           }
         }
       ]

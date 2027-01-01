@@ -110,6 +110,13 @@
       "lineStyles": [
         {
           "properties": {
+            "lineChartType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'linear'"
+                }
+              }
+            },
             "strokeWidth": {
               "expr": {
                 "Literal": {

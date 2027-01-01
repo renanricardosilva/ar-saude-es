@@ -3,9 +3,9 @@
   "name": "c74ad4ed538d5a55bdc6",
   "position": {
     "x": 16,
-    "y": 648,
+    "y": 660,
     "z": 4000,
-    "height": 330,
+    "height": 318,
     "width": 254,
     "tabOrder": 4000
   },
@@ -67,7 +67,7 @@
             "textSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "12D"
                 }
               }
             }

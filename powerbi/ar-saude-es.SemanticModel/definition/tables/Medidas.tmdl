@@ -138,7 +138,7 @@ table Medidas
 
 	measure 'Título da parcela' =
 			
-			SELECTEDVALUE ( Poluentes[sigla], "Poluente" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ": o pior dia de cada estação, em relação ao limite"
+			SELECTEDVALUE ( Poluentes[sigla], "Poluente" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ": o pior dia de cada estação (linha tracejada = limite)"
 		lineageTag: 440771a3-7df3-59ee-9f1f-ce57a10af53d
 
 	measure Internações =
@@ -172,7 +172,7 @@ table Medidas
 			VAR meses = FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Calendário', 'Calendário'[mes], 'Calendário'[mes_nome] ), "@media", [Internações por dia (média)] ), NOT ISBLANK ( [@media] ) )
 			VAR pior = TOPN ( 1, meses, [@media], DESC )
 			RETURN
-			    MAXX ( pior, 'Calendário'[mes_nome] ) & " (" & FORMAT ( MAXX ( pior, [@media] ), "0.0" ) & " por dia)"
+			    MAXX ( pior, 'Calendário'[mes_nome] ) & " (" & FORMAT ( MAXX ( pior, [@media] ), "0.0" ) & ")"
 		lineageTag: d5d027af-8af3-5b55-b6a2-4d4b3df4ce55
 
 	measure 'Mês com menos internações' =
@@ -180,7 +180,7 @@ table Medidas
 			VAR meses = FILTER ( ADDCOLUMNS ( SUMMARIZE ( 'Calendário', 'Calendário'[mes], 'Calendário'[mes_nome] ), "@media", [Internações por dia (média)] ), NOT ISBLANK ( [@media] ) )
 			VAR melhor = TOPN ( 1, meses, [@media], ASC )
 			RETURN
-			    MAXX ( melhor, 'Calendário'[mes_nome] ) & " (" & FORMAT ( MAXX ( melhor, [@media] ), "0.0" ) & " por dia)"
+			    MAXX ( melhor, 'Calendário'[mes_nome] ) & " (" & FORMAT ( MAXX ( melhor, [@media] ), "0.0" ) & ")"
 		lineageTag: 5695277a-cd00-52e3-88e6-64c314e46ae4
 
 	measure 'Internações até' =
@@ -201,7 +201,7 @@ table Medidas
 
 	measure 'Título das idades' =
 			
-			SELECTEDVALUE ( Causas[causa], "Todas as causas" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ": por idade, por dia"
+			SELECTEDVALUE ( Causas[causa], "Todas as causas" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ": internações por dia, por idade"
 		lineageTag: 53da749c-343b-5b33-9836-5b50a37831a6
 
 	measure 'Painel atualizado em' =

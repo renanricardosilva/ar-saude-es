@@ -27,8 +27,8 @@
                 }
               },
               "queryRef": "Medidas.Mês com mais internações",
-              "nativeQueryRef": "Mês com mais",
-              "displayName": "Mês com mais"
+              "nativeQueryRef": "Mês com mais, por dia",
+              "displayName": "Mês com mais, por dia"
             }
           ]
         }
@@ -94,6 +94,20 @@
           },
           "selector": {
             "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Medidas.Mês com mais internações"
           }
         }
       ]

@@ -22,7 +22,7 @@
                     "value": "O que conta aqui",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "14pt"
+                      "fontSize": "18pt"
                     }
                   }
                 ]
@@ -32,7 +32,7 @@
                   {
                     "value": "Internações pelo SUS que não foram agendadas. Quem foi atendido e voltou para casa, e quem usou plano ou hospital particular, não aparece.",
                     "textStyle": {
-                      "fontSize": "12pt"
+                      "fontSize": "15pt"
                     }
                   }
                 ]

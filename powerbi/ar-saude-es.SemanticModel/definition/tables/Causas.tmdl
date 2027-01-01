@@ -36,7 +36,7 @@ table Causas
 				let
 				  Lista = #table(
 				    type table [grupo = text, causa = text, ordem = Int64.Type],
-				    {{"respiratoria", "Respiratórias", 1}, {"circulatoria", "Do coração e da circulação", 2}}
+				    {{"respiratoria", "Respiratórias", 1}, {"circulatoria", "Coração e circulação", 2}}
 				  )
 				in
 				  Lista

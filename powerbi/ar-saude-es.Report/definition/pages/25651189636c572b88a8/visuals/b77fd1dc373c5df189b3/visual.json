@@ -10,7 +10,7 @@
     "tabOrder": 13000
   },
   "visual": {
-    "visualType": "lineClusteredColumnComboChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -43,17 +43,13 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Internações por dia (média)"
+                  "Property": "Média de 2015 a 2019"
                 }
               },
-              "queryRef": "Medidas.Internações por dia (média)",
-              "nativeQueryRef": "No ano escolhido",
-              "displayName": "No ano escolhido"
-            }
-          ]
-        },
-        "Y2": {
-          "projections": [
+              "queryRef": "Medidas.Média de 2015 a 2019",
+              "nativeQueryRef": "Média de 2015 a 2019",
+              "displayName": "Média de 2015 a 2019"
+            },
             {
               "field": {
                 "Measure": {
@@ -62,45 +58,18 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Média de 2015 a 2019"
+                  "Property": "Internações por dia (média)"
                 }
               },
-              "queryRef": "Medidas.Média de 2015 a 2019",
-              "nativeQueryRef": "Média de 2015 a 2019",
-              "displayName": "Média de 2015 a 2019"
+              "queryRef": "Medidas.Internações por dia (média)",
+              "nativeQueryRef": "No ano escolhido",
+              "displayName": "No ano escolhido"
             }
           ]
         }
       }
     },
     "objects": {
-      "lineStyles": [
-        {
-          "properties": {
-            "lineStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'dashed'"
-                }
-              }
-            },
-            "strokeWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
-                }
-              }
-            },
-            "showMarker": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
       "legend": [
         {
           "properties": {
@@ -124,17 +93,17 @@
                 }
               }
             },
-            "gridlineShow": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
             "start": {
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "gridlineShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -169,7 +138,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#4FA3F7'"
+                      "Value": "'#5F7A96'"
                     }
                   }
                 }
@@ -177,7 +146,7 @@
             }
           },
           "selector": {
-            "metadata": "Medidas.Internações por dia (média)"
+            "metadata": "Medidas.Média de 2015 a 2019"
           }
         },
         {
@@ -187,7 +156,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#9DB4CC'"
+                      "Value": "'#4FA3F7'"
                     }
                   }
                 }
@@ -195,7 +164,7 @@
             }
           },
           "selector": {
-            "metadata": "Medidas.Média de 2015 a 2019"
+            "metadata": "Medidas.Internações por dia (média)"
           }
         }
       ]
