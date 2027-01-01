@@ -81,7 +81,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Como ler. Cada valor é a média que a norma usa para aquele poluente, calculada só nos dias com pelo menos 16 das 24 horas válidas. O limite vale para cada estação, e por isso o gráfico mostra a estação mais alta do dia quando nenhuma é escolhida. Passar do limite aqui é um cálculo deste projeto com dados públicos do Iema, e não uma declaração oficial. O MP10 e o MP2,5 têm, desde julho de 2025, quedas exatas de 20% e 30% ainda sem explicação. O pó preto que cai sobre as casas é medido de outra forma e não aparece nesta página.'"
+                  "Value": "'Como ler. Cada valor é a média que a norma usa para aquele poluente, calculada só nos dias com pelo menos 16 das 24 horas válidas. O limite vale para cada estação, e por isso o gráfico mostra a estação mais alta do dia quando nenhuma é escolhida. Não há estação em todos os bairros: a mais próxima dá uma ideia, mas cada uma mostra o ar ao redor dela. Passar do limite aqui é um cálculo deste projeto com dados públicos do Iema, e não uma declaração oficial. O MP10 e o MP2,5 têm, desde julho de 2025, quedas exatas de 20% e 30% ainda sem explicação. O pó preto que cai sobre as casas é medido de outra forma e não aparece nesta página.'"
                 }
               }
             }

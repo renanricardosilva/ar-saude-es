@@ -42,12 +42,12 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Parcela do limite"
+                  "Property": "Valor do dia"
                 }
               },
-              "queryRef": "Medidas.Parcela do limite",
-              "nativeQueryRef": "Parcela do limite",
-              "displayName": "Parcela do limite"
+              "queryRef": "Medidas.Valor do dia",
+              "nativeQueryRef": "Maior valor do ano",
+              "displayName": "Maior valor do ano"
             }
           ]
         }
@@ -62,7 +62,7 @@
                     "Entity": "Medidas"
                   }
                 },
-                "Property": "Parcela do limite"
+                "Property": "Valor do dia"
               }
             },
             "direction": "Descending"
@@ -86,6 +86,13 @@
               "expr": {
                 "Literal": {
                   "Value": "12D"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
@@ -182,8 +189,13 @@
             },
             "value": {
               "expr": {
-                "Literal": {
-                  "Value": "1D"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Limite do gráfico"
                 }
               }
             },
@@ -245,7 +257,7 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "Título da parcela"
+                  "Property": "Título das estações"
                 }
               }
             }

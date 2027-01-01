@@ -34,7 +34,7 @@ table Medidas
 			VAR valor = CALCULATE ( MAX ( 'Ar por dia'[limite] ), 'Ar por dia'[data] = ultima )
 			VAR unidade = CALCULATE ( MAX ( 'Ar por dia'[unidade] ), 'Ar por dia'[data] = ultima )
 			RETURN
-			    IF ( ISBLANK ( ultima ), "sem limite", FORMAT ( valor, "0" ) & " " & unidade )
+			    IF ( ISBLANK ( ultima ), "não cadastrado", FORMAT ( valor, "0" ) & " " & unidade )
 		lineageTag: 85ee7dd7-5e65-56d7-87eb-9e63c53574ab
 
 	measure 'Norma do limite' =
@@ -53,7 +53,7 @@ table Medidas
 			RETURN
 			    IF (
 			        ISBLANK ( ultima ),
-			        "Sem linha de limite: o painel tem os padrões em vigor desde 09/07/2024. Antes valiam outros, que ainda não estão aqui.",
+			        "Havia limite neste ano, mas de uma norma anterior, que o painel ainda não tem. Ele compara só a partir de 09/07/2024.",
 			        "Limite: " & [Limite no período] & ", " & periodo & " · " & norma & ", "
 			            & IF ( etapa = "PF", "padrão final", "etapa " & etapa )
 			    )
@@ -64,7 +64,7 @@ table Medidas
 			VAR dias =
 			    CALCULATE ( DISTINCTCOUNT ( 'Ar por dia'[data] ), KEEPFILTERS ( 'Ar por dia'[acima_do_limite] = TRUE () ) )
 			RETURN
-			    IF ( ISBLANK ( [Data do último limite] ), "sem limite", FORMAT ( dias + 0, "0" ) )
+			    IF ( ISBLANK ( [Data do último limite] ), "não calculado", FORMAT ( dias + 0, "0" ) )
 		lineageTag: 92fc1a73-3255-5ae8-b93f-6d977b303c5a
 
 	measure 'Maior valor' =
@@ -136,10 +136,19 @@ table Medidas
 			        & " (" & MAX ( 'Ar por dia'[unidade] ) & ")"
 		lineageTag: 90a2836e-2563-5879-aa52-dc6236852fb9
 
-	measure 'Título da parcela' =
+	measure 'Limite do gráfico' =
 			
-			SELECTEDVALUE ( Poluentes[sigla], "Poluente" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ": o pior dia de cada estação (linha tracejada = limite)"
-		lineageTag: 440771a3-7df3-59ee-9f1f-ce57a10af53d
+			VAR ultima = [Data do último limite]
+			RETURN
+			    CALCULATE ( MAX ( 'Ar por dia'[limite] ), 'Ar por dia'[data] = ultima )
+		formatString: #,0
+		lineageTag: 9d354287-f1f1-59b8-8508-01274abc4770
+
+	measure 'Título das estações' =
+			
+			SELECTEDVALUE ( Poluentes[sigla], "Poluente" ) & " em " & SELECTEDVALUE ( 'Calendário'[ano] ) & ": o maior valor de cada estação"
+			    & IF ( ISBLANK ( [Data do último limite] ), "", " (linha tracejada = limite)" )
+		lineageTag: 01be8c73-6b94-5448-a43b-98d537bcfcbe
 
 	measure Internações =
 			
