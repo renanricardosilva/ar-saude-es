@@ -8,15 +8,23 @@ Pipeline de dados que integra o monitoramento da qualidade do ar do Espírito Sa
 Projeto irmão do [chuva-es](https://github.com/renanricardosilva/chuva-es), com o qual compartilha o banco de dados e as tabelas de municípios e regiões.
 
 > **Status:** em construção.
-> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2001 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); painel no Power BI, em duas páginas; testes e integração contínua, com banco de teste.
+> **Já funciona:** coleta horária automática da API do IQAr; leitura do histórico da RAMQAr da Grande Vitória (2001 a out/2026) para a camada silver, com as regras de validade; carga da silver no PostgreSQL compartilhado com o chuva-es; internações respiratórias e circulatórias do SIH/SUS (jan/2001 a out/2026) na silver; poeira sedimentável da rede manual (2009 a set/2026) na silver; séries diárias da Grande Vitória, com a poluição, as internações e os limites vigentes (camada gold); painel no Power BI, em duas páginas; primeira rodada da análise entre poluição e internações; testes e integração contínua, com banco de teste.
 > **Para entender o projeto por dentro:** a [apostila](docs/apostila/README.md) explica os dados, os conceitos e as decisões, em oito capítulos curtos.
-> **Próximo passo:** primeira rodada da análise entre poluição e internações, com o [método fixado antes](docs/decisoes/0013-metodo-da-analise.md).
+> **Próximo passo:** descobrir por que os controles negativos da análise falharam ([#89](https://github.com/renanricardosilva/ar-saude-es/issues/89)).
 
-## Pergunta que a base vai responder
+## A pergunta
 
 Aumentos diários de material particulado (MP10 e MP2,5) na Grande Vitória estão associados a mais internações por doenças respiratórias nos dias seguintes, depois de considerar tendência, sazonalidade e clima?
 
-A engenharia vem primeiro: as camadas de dados são desenhadas para que essa pergunta possa ser respondida com rastreabilidade. A análise estatística entra numa etapa posterior, com o método publicado antes dos resultados ([ADR 0013](docs/decisoes/0013-metodo-da-analise.md)) e apoiado numa [revisão da literatura](docs/revisao-da-literatura.md). A poeira sedimentável, o "pó preto", entra numa comparação mensal à parte.
+### Primeira resposta (01/01/2027): indício, sem confirmação
+
+Nos dias com mais MP10, e nos seguintes, houve mais internações respiratórias pelo SUS: **3,5% a mais por +10 µg/m³** (intervalo de 95%: 1,5 a 5,6). O sinal se manteve nos sete testes de sensibilidade, mas **os dois controles negativos falharam**: o mesmo cálculo mostra efeito nas internações eletivas e na poluição do dia seguinte, onde ele não deveria existir. Algum fator não controlado pode explicar parte do resultado, ou todo ele. Por isso, pela regra do projeto, ele não é chamado de associação.
+
+![Variação das internações respiratórias por +10 µg/m³ de MP10: resultado principal de 3,5%, sete testes de sensibilidade entre 3,2% e 3,9%, e os dois controles negativos, eletivas com 9,2% e dia seguinte com 1,6%, todos com intervalo acima de zero](docs/img/rodada-1-mp10.png)
+
+**Isso não quer dizer que a poluição não faz mal**, nem aponta quem polui. Com a poeira sedimentável, o "pó preto", a comparação mensal foi inconclusiva. Todos os resultados, com o que se pode e o que não se pode concluir, estão no notebook [`03-primeira-rodada`](notebooks/03-primeira-rodada.ipynb).
+
+O método foi publicado antes dos resultados ([ADR 0013](docs/decisoes/0013-metodo-da-analise.md)), apoiado numa [revisão da literatura](docs/revisao-da-literatura.md).
 
 ## Painel
 
@@ -243,6 +251,8 @@ Invoke-Item powerbi\ar-saude-es.pbip
 O notebook [`01-retrato-das-series`](notebooks/01-retrato-das-series.ipynb) mostra cada série sozinha, sem cruzar poluição e internações. Para rodá-lo de novo, é preciso a gold montada e a silver das internações no computador.
 
 O notebook [`02-desenho-da-analise`](notebooks/02-desenho-da-analise.ipynb) mostra que tamanho de efeito os dados conseguem detectar, com internações simuladas. Ele usa a gold e a silver da poeira sedimentável.
+
+O notebook [`03-primeira-rodada`](notebooks/03-primeira-rodada.ipynb) aplica o método às internações reais. Usa a gold, a silver das internações e a da poeira.
 
 Os testes rodam automaticamente em cada pull request, e a `main` só aceita mudanças com eles verdes.
 
