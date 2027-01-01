@@ -110,6 +110,23 @@ Os secundários são **todos** publicados, com quantos foram testados. Sozinhos,
 | | Com o resíduo da véspera, se a autocorrelação passar de 0,1 |
 | | Mensal: dia 1º no próprio mês e fora; só pontos sem interferência; poeira do mês seguinte como controle negativo |
 
+## Detalhes da conta, fixados antes da rodada
+
+Escritos em 01/01/2027, na #63, antes de qualquer resultado. Não mudam o método; dizem como fazer o que o texto deixava em aberto. O código está em [`src/analise/metodo.py`](../../src/analise/metodo.py), testado com internações simuladas.
+
+| Ponto | Como foi feito |
+| :--- | :--- |
+| **Curva suave de tempo** | B-splines cúbicas, 7 graus de liberdade por ano, uma curva para cada trecho (até fev/2020 e de 2023 em diante), nos mesmos dias do modelo principal |
+| **Poluição do dia seguinte** | O valor só do dia seguinte entra na mesma conta que a média de 0 a 5 dias; olha-se o coeficiente dele |
+| **MP10 ajustado por SO₂** | Os dois na mesma conta, cada um com a média de 0 a 5 dias |
+| **Cada defasagem separada** | Um modelo por dia, de 0 a 5, com o valor só daquele dia |
+| **Resíduo da véspera** | Zero quando a véspera não está na conta. O teste só roda se a autocorrelação passar de 0,1 |
+| **Com a pandemia** | 2001 a jun/2025 sem interrupção; 2022 cai sozinho, por não ter temperatura nem umidade |
+| **Sem os dois hospitais** | Contagem refeita a partir da silver das internações, com as mesmas regras da gold |
+| **Poeira do mês seguinte** | Na mesma conta que a do próprio mês; olha-se o coeficiente dela |
+| **Trechos separados** | Também para MP2,5, SO₂ e poeira, sempre que o trecho tiver dados |
+| **Oscilação típica** | Distância entre o primeiro e o terceiro quartil da exposição, nos dias de cada modelo |
+
 ## A pandemia
 
 O período principal pula de março de 2020 a dezembro de 2022, porque a pandemia mudou as internações por motivos que não são a poluição:
