@@ -46,6 +46,6 @@ Antes de desenhar, o risco maior foi testado: o GitHub Actions alcança o FTP do
 ## Limites
 
 - A comparação com o DATASUS é pelo **tamanho** do arquivo. Uma republicação com conteúdo diferente e exatamente o mesmo tamanho passaria despercebida. O disparo manual com um filtro baixa de novo e compara o SHA-256.
-- Um arquivo republicado substitui o anterior no Azure; a versão antiga pode ser recuperada por 30 dias.
+- Um arquivo republicado substitui o anterior no Azure. Desde 01/01/2027, a versão antiga fica guardada sem prazo, na pasta `anteriores` ([ADR 0014](0014-planilhas-do-iema-na-nuvem.md)); antes, só por 30 dias.
 - Receber meses novos atualiza a silver sozinho, depois do merge do manifesto; a gold ainda é montada à mão, enquanto o banco estiver no computador do PO.
 - As versões antigas da silver não são apagadas. Cada uma tem cerca de 20 MB.

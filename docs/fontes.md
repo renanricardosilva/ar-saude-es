@@ -2,7 +2,7 @@
 
 Onde está cada dado que o projeto usa, em que formato, como obter e o que já foi conferido. Cada afirmação marca se foi **conferida** (com data) ou se vem **segundo a fonte**.
 
-Última revisão: 15/12/2026.
+Última revisão: 01/01/2027.
 
 ## 1. Visão geral
 
@@ -29,6 +29,8 @@ Página de origem: [Dados de monitoramento automático](https://iema.es.gov.br/q
 | 2026 | `.xlsx` | Parcial, de 01/01 a 31/10 |
 
 As estações RGV7 e RGV10 estão desativadas, segundo a página.
+
+**Atualização automática (Grande Vitória):** desde a #67, um workflow diário baixa as planilhas novas ou alteradas direto para o Azure ([ADR 0014](decisoes/0014-planilhas-do-iema-na-nuvem.md)).
 
 ### Sul (Anchieta e Guarapari)
 
@@ -192,7 +194,8 @@ O relatório usa nas análises só resultados horários e de 24 horas válidos e
 
 ## 5. RMPS (rede manual de poeira sedimentável)
 
-- Página: [Monitoramento manual](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/manual_grafico) → painel da região → ícone de download do painel.
+- Página: [Monitoramento manual](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/manual_grafico) → painel da região → ícone de download do painel. O ícone leva a um endereço fixo, conferido em 01/01/2027, com o mesmo arquivo baixado em novembro.
+- **Atualização automática:** desde a #67, um workflow diário compara o arquivo publicado com o guardado no Azure ([ADR 0014](decisoes/0014-planilhas-do-iema-na-nuvem.md)).
 - Arquivo local: `data/bronze/rmps/rmps_rgv_consolidado.xlsx`, com 4 abas (série histórica, ocorrências, localização das estações e legenda de cores).
 - A situação de cada medição está na **cor da célula**; lida por `src/transform/rmps.py`, com as regras e o contrato no [ADR 0010](decisoes/0010-silver-da-poeira-sedimentavel.md).
 - Em 24/12/2026, o PO conferiu a página: o mês mais recente continuava sendo setembro de 2026, o mesmo do arquivo local.

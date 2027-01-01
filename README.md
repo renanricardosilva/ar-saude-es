@@ -58,6 +58,8 @@ Os arquivos originais ficam no Azure Blob Storage, na conta `stambientales`, con
 
 O workflow [Atualização do SIH/SUS](.github/workflows/atualiza-sih.yml) roda todo dia: compara o DATASUS com o manifesto, baixa o que é novo ou foi republicado, grava no Azure e abre um PR com o manifesto atualizado ([ADR 0011](docs/decisoes/0011-sih-processado-na-nuvem.md)). Também pode ser disparado à mão, na aba *Actions*; o campo `filtro` baixa de novo os meses indicados e confere o SHA-256.
 
+O workflow [Atualização das planilhas do IEMA](.github/workflows/atualiza-iema.yml) faz o mesmo com a RAMQAr da Grande Vitória e a poeira sedimentável ([ADR 0014](docs/decisoes/0014-planilhas-do-iema-na-nuvem.md)). Quando um arquivo é trocado, a versão anterior fica guardada na pasta `anteriores` do contêiner `bronze`.
+
 Quando o manifesto muda na `main`, o workflow [Silver do SIH/SUS](.github/workflows/silver-sih.yml) refaz a silver das internações na nuvem e a publica no contêiner `silver`. Para ver a versão publicada:
 
 ```powershell
@@ -130,7 +132,7 @@ Trazer de volta os originais de uma fonte (`ramqar`, `datasus`, `rmps` ou `refer
 python -m src.nuvem.copia_local trazer --fonte ramqar
 ```
 
-Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git: baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)). Com só uma parte das planilhas, acrescente `--parcial`:
+Ler as planilhas da RAMQAr e gravar a camada silver em Parquet (`data/silver/medicao_horaria/`). As planilhas não estão no Git. Quem tem acesso à conta as traz do Azure com o comando acima; sem acesso, baixe-as da [página do IEMA](https://iema.es.gov.br/qualidadedoar/dadosdemonitoramento/automatica) para `data/bronze/ramqar/rgv/` (detalhes no [inventário de fontes](docs/fontes.md)). Com só uma parte das planilhas, acrescente `--parcial`:
 
 ```powershell
 python -m src.transform.ramqar
@@ -258,6 +260,7 @@ Scrum adaptado para uma pessoa, o mesmo método do [chuva-es](https://github.com
 - [ADR 0011: Internações processadas na nuvem](docs/decisoes/0011-sih-processado-na-nuvem.md)
 - [ADR 0012: Banco de dados no Azure](docs/decisoes/0012-postgresql-no-azure.md)
 - [ADR 0013: Método da análise entre poluição e internações](docs/decisoes/0013-metodo-da-analise.md)
+- [ADR 0014: Planilhas do IEMA direto na nuvem](docs/decisoes/0014-planilhas-do-iema-na-nuvem.md)
 
 ## Limitações conhecidas
 
