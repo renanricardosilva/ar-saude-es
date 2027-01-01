@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "7a0d33a8c7615a369bb5",
+  "displayName": "O ar passou do limite?",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920
+}

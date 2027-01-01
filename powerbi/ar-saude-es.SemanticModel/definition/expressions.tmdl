@@ -1,0 +1,12 @@
+/// Endereço do PostgreSQL. Trocar aqui quando os projetos passarem para o Azure (docs/troca-do-banco.md)
+expression Servidor = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a8eba399-cb0a-54b0-a0c4-edc560f3094b
+
+	annotation PBI_ResultType = Text
+
+/// Nome do banco
+expression Banco = "ambiental_es" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 48aa8ecc-1fac-5bda-80e5-c6b23b97d913
+
+	annotation PBI_ResultType = Text
+

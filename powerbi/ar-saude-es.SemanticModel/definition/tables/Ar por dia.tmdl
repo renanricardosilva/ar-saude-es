@@ -1,0 +1,113 @@
+/// Concentração diária por estação e poluente, na média que o padrão usa, com o limite vigente na data (ar.vw_gold_ar_estacao_dia)
+table 'Ar por dia'
+	lineageTag: 8b7dccdb-d875-59da-a3be-0854124a4693
+
+	column estacao
+		dataType: string
+		isHidden
+		lineageTag: 41062c7a-abfb-5243-96ae-5c0c730cba7e
+		summarizeBy: none
+		sourceColumn: estacao
+
+		annotation SummarizationSetBy = User
+
+	column parametro
+		dataType: string
+		isHidden
+		lineageTag: e19d91f6-58bb-533b-ad92-58185cf4643b
+		summarizeBy: none
+		sourceColumn: parametro
+
+		annotation SummarizationSetBy = User
+
+	column unidade
+		dataType: string
+		lineageTag: 385d2aed-f3fe-5c3e-9668-479e271c858f
+		summarizeBy: none
+		sourceColumn: unidade
+
+		annotation SummarizationSetBy = User
+
+	column data
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: c2adb486-9b55-5a0b-8e03-86d2b34df62b
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column media
+		dataType: string
+		lineageTag: 295aeaeb-603d-561a-87f9-7facec45244d
+		summarizeBy: none
+		sourceColumn: media
+
+		annotation SummarizationSetBy = User
+
+	column horas_validas
+		dataType: int64
+		formatString: 0
+		lineageTag: e86a0885-ce28-5189-a2ff-b46da3b22bf7
+		summarizeBy: none
+		sourceColumn: horas_validas
+
+		annotation SummarizationSetBy = User
+
+	column valor
+		dataType: double
+		lineageTag: f18aa82b-7f5b-564f-883c-23d1574113c0
+		summarizeBy: none
+		sourceColumn: valor
+
+		annotation SummarizationSetBy = User
+
+	column limite
+		dataType: double
+		lineageTag: d17b923e-2cd5-5543-a620-23fa6b89f37d
+		summarizeBy: none
+		sourceColumn: limite
+
+		annotation SummarizationSetBy = User
+
+	column limite_norma
+		dataType: string
+		lineageTag: 79453510-edb4-5abd-8e50-2e32975259c4
+		summarizeBy: none
+		sourceColumn: limite_norma
+
+		annotation SummarizationSetBy = User
+
+	column limite_etapa
+		dataType: string
+		lineageTag: 41e34999-7b9f-5d9a-a3a6-b9aef277678b
+		summarizeBy: none
+		sourceColumn: limite_etapa
+
+		annotation SummarizationSetBy = User
+
+	column acima_do_limite
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: aa74504a-a1c8-58cd-95ae-85383468dda8
+		summarizeBy: none
+		sourceColumn: acima_do_limite
+
+		annotation SummarizationSetBy = User
+
+	partition 'Ar por dia' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database(Servidor, Banco),
+				  Visao = Origem{[Schema = "ar", Item = "vw_gold_ar_estacao_dia"]}[Data],
+				  Recorte = Table.SelectRows(Visao, each [regiao] = "Grande Vitória" and [valor] <> null and List.Contains({"MP10", "MP2_5", "PTS", "SO2", "NO2", "O3", "CO"}, [parametro])),
+				  Colunas = Table.SelectColumns(Recorte, {"estacao", "parametro", "unidade", "data", "media", "horas_validas", "valor", "limite", "limite_norma", "limite_etapa", "acima_do_limite"})
+				in
+				  Colunas
+
+	annotation PBI_ResultType = Table
+

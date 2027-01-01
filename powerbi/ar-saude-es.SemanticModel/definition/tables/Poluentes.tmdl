@@ -1,0 +1,62 @@
+/// Nome de cada poluente para o público, na ordem dos botões
+table Poluentes
+	lineageTag: ef329b9b-2e69-5bdd-abca-32f667f926c7
+
+	column parametro
+		dataType: string
+		isHidden
+		lineageTag: 428bdb87-e0b2-531b-9981-3955f141cf8f
+		summarizeBy: none
+		sourceColumn: parametro
+
+		annotation SummarizationSetBy = User
+
+	column poluente
+		dataType: string
+		lineageTag: c89692eb-2e96-5e2d-94bb-4dcc511481f8
+		summarizeBy: none
+		sourceColumn: poluente
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column sigla
+		dataType: string
+		lineageTag: a75ceb46-aeac-5f8f-b4ac-df23dfddd766
+		summarizeBy: none
+		sourceColumn: sigla
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3cc2ecde-36ff-5a3c-9f4c-ec540b6b5090
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	partition Poluentes = m
+		mode: import
+		source =
+				let
+				  Lista = #table(
+				    type table [parametro = text, poluente = text, sigla = text, ordem = Int64.Type],
+				    {
+				      {"MP10", "MP10 · partículas inaláveis", "MP10", 1},
+				      {"MP2_5", "MP2,5 · partículas finas", "MP2,5", 2},
+				      {"PTS", "PTS · partículas totais", "PTS", 3},
+				      {"SO2", "SO₂ · dióxido de enxofre", "SO₂", 4},
+				      {"NO2", "NO₂ · dióxido de nitrogênio", "NO₂", 5},
+				      {"O3", "O₃ · ozônio", "O₃", 6},
+				      {"CO", "CO · monóxido de carbono", "CO", 7}
+				    }
+				  )
+				in
+				  Lista
+
+	annotation PBI_ResultType = Table
+

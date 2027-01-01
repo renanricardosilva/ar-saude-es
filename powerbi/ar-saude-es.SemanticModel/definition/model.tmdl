@@ -1,0 +1,25 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Servidor", "Banco", "Ar por dia", "Internações por dia", "Calendário", "Poluentes", "Estações", "Causas", "Faixas etárias", "Atualização"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Ar por dia'
+ref table 'Internações por dia'
+ref table Calendário
+ref table Poluentes
+ref table Estações
+ref table Causas
+ref table 'Faixas etárias'
+ref table Atualização
+ref table Medidas
+

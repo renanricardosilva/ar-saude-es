@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ar-saude-es"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3f59fa0d-766e-51fb-a643-73c1ab65c8c8"
+  }
+}

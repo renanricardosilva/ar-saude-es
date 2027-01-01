@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ar-saude-es"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "caaf8201-b1be-5ecd-8323-b6feb9dd155d"
+  }
+}
