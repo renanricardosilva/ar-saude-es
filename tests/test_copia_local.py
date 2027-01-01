@@ -111,3 +111,16 @@ def test_carga_reconhece_a_planilha_que_so_esta_no_azure(tmp_path):
     manifesto = {"ramqar/rgv/a.xls": {"sha256": "abc"}}
     assert sha_do_original("a.xls", [parte], tmp_path / "vazia", manifesto) == ("abc", "bronze")
     assert sha_do_original("outra.xls", [parte], tmp_path / "vazia", manifesto)[1] == "silver"
+
+
+def test_versao_antiga_no_computador_conta_como_faltando(tmp_path):
+    from src.nuvem.bronze_azure import caminho_anterior
+    import hashlib
+    sha = lambda b: hashlib.sha256(b).hexdigest()
+    c = "rmps/rmps_rgv_consolidado.xlsx"
+    linhas = {c: {"sha256": sha(b"nova")}, caminho_anterior(c, sha(b"velha")): {"sha256": sha(b"velha")}}
+    (tmp_path / "rmps").mkdir()
+    (tmp_path / c).write_bytes(b"velha")
+    assert copia_local.faltando("rmps/", tmp_path, linhas) == [c]
+    (tmp_path / c).write_bytes(b"nova")
+    assert copia_local.faltando("rmps/", tmp_path, linhas) == []

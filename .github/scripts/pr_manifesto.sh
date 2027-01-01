@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Leva o manifesto alterado para uma branch própria e abre (ou atualiza) o PR para a main.
-# Usa: GH_TOKEN, BRANCH e MANIFESTO.
+# Usa: GH_TOKEN, BRANCH, MANIFESTO, ORIGEM (de onde vêm os dados) e DEPOIS (o que fazer após o merge).
 set -euo pipefail
 
 if git diff --quiet HEAD -- "$MANIFESTO"; then
@@ -10,9 +10,9 @@ fi
 
 arquivos=$(git diff -U0 HEAD -- "$MANIFESTO" | sed -n 's/^+\([^+,][^,]*\),.*/- `\1`/p' | sort -u)
 n=$(echo "$arquivos" | wc -l)
-titulo="chore(dados): manifesto do SIH/SUS com $n arquivo(s) novo(s) ou alterado(s)"
+titulo="chore(dados): manifesto de $ORIGEM com $n arquivo(s) novo(s) ou alterado(s)"
 corpo=$(cat <<TXT
-O workflow [Atualização do SIH/SUS]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) gravou no Azure e registrou no manifesto:
+O workflow [$GITHUB_WORKFLOW]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) gravou no Azure e registrou no manifesto:
 
 $arquivos
 
@@ -22,7 +22,7 @@ $arquivos
 2. Conferir se as linhas mudadas no manifesto são só destes arquivos.
 3. Com o teste verde, fazer o merge.
 
-**Depois do merge:** refazer a silver e a gold, para que as séries incluam os meses novos.
+**Depois do merge:** $DEPOIS
 TXT
 )
 

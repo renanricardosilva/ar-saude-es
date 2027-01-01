@@ -2,6 +2,8 @@
 import hashlib
 import os
 
+import pytest
+
 from src.nuvem import bronze_azure as nuvem
 
 
@@ -14,6 +16,14 @@ class ConteinerFalso:
     def upload_blob(self, nome, dados, overwrite, metadata, max_concurrency=1):
         assert overwrite
         self.blobs[nome] = (dados.read(), metadata)
+
+    def download_blob(self, nome):
+        dados = self.blobs[nome][0]
+
+        class Download:
+            def readall(self):
+                return dados
+        return Download()
 
     def get_blob_client(self, nome):
         conteiner = self
@@ -70,6 +80,48 @@ def test_envio_e_idempotente_e_reenvia_o_que_mudou(tmp_path):
     (bronze / "referencia" / "flags.xlsx").write_bytes(b"flags corrigidas")
     assert nuvem.enviar(nuvem.listar_bronze(bronze), conteiner, manifesto) == (1, 1)
     assert manifesto["referencia/flags.xlsx"]["sha256"] == hashlib.sha256(b"flags corrigidas").hexdigest()
+
+    # a versão antiga continua guardada, no Azure e no manifesto
+    antiga = nuvem.caminho_anterior("referencia/flags.xlsx", hashlib.sha256(b"flags").hexdigest())
+    assert conteiner.blobs[antiga][0] == b"flags"
+    assert manifesto[antiga]["enviado_em_utc"] == primeiro_envio and manifesto[antiga]["bytes"] == 5
+    assert nuvem.original_de(antiga) == "referencia/flags.xlsx"
+
+    # quem ainda tem a versão antiga no computador não a manda por cima da nova
+    (bronze / "referencia" / "flags.xlsx").write_bytes(b"flags")
+    assert nuvem.enviar(nuvem.listar_bronze(bronze), conteiner, manifesto) == (0, 1)
+    assert conteiner.blobs["referencia/flags.xlsx"][0] == b"flags corrigidas"
+
+
+def test_se_a_copia_da_versao_antiga_falha_nada_e_sobrescrito(tmp_path):
+    bronze = criar_bronze(tmp_path / "bronze")
+    conteiner, manifesto = ConteinerFalso(), {}
+    nuvem.enviar(nuvem.listar_bronze(bronze), conteiner, manifesto)
+    conteiner.blobs["referencia/flags.xlsx"] = (b"corrompido", conteiner.blobs["referencia/flags.xlsx"][1])
+    (bronze / "referencia" / "flags.xlsx").write_bytes(b"flags corrigidas")
+    with pytest.raises(OSError, match="não é a versão antiga"):
+        nuvem.enviar(nuvem.listar_bronze(bronze), conteiner, manifesto)
+    assert conteiner.blobs["referencia/flags.xlsx"][0] == b"corrompido"
+
+
+def test_planilha_trocada_por_outra_de_nome_diferente_vai_para_os_anteriores(tmp_path):
+    bronze = criar_bronze(tmp_path / "bronze")
+    conteiner, manifesto = ConteinerFalso(), {}
+    nuvem.enviar(nuvem.listar_bronze(bronze), conteiner, manifesto)
+    antiga = nuvem.aposentar(manifesto, "ramqar/rgv/RAMQAr 2023.xlsx")
+    assert nuvem.substituidos("ramqar/rgv/", manifesto) == {"ramqar/rgv/RAMQAr 2023.xlsx"}
+    assert nuvem.guardar_anteriores(conteiner, manifesto) == 1 and conteiner.blobs[antiga][0] == b"planilha 2023"
+    assert nuvem.guardar_anteriores(conteiner, manifesto) == 0
+
+
+def test_o_pr_de_uma_fonte_nao_desfaz_o_que_a_outra_levou_a_main():
+    def linha(caminho, fonte, sha):
+        return {caminho: {"caminho": caminho, "fonte": fonte, "sha256": sha}}
+    main = linha("datasus/a", "datasus", "novo") | linha("ramqar/x", "ramqar", "1")
+    do_pr = linha("datasus/a", "datasus", "velho") | linha("ramqar/y", "ramqar", "2") | linha("anteriores/1/ramqar/x", "ramqar", "1")
+    juntos = nuvem.juntar_manifestos(main, do_pr, {"ramqar", "rmps"})
+    assert sorted(juntos) == ["anteriores/1/ramqar/x", "datasus/a", "ramqar/y"]
+    assert juntos["datasus/a"]["sha256"] == "novo"
 
 
 def test_manifesto_ida_e_volta(tmp_path):

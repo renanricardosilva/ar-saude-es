@@ -16,7 +16,8 @@ import logging
 import sys
 from pathlib import Path
 
-from src.nuvem.bronze_azure import BRONZE, cliente_do_conteiner, ler_manifesto, listar_bronze, sha256
+from src.nuvem.bronze_azure import (
+    ANTERIORES, BRONZE, caminho_anterior, cliente_do_conteiner, ler_manifesto, listar_bronze, original_de, sha256)
 
 log = logging.getLogger(__name__)
 
@@ -26,9 +27,14 @@ class BronzeIncompleta(Exception):
 
 
 def faltando(prefixo: str, bronze: Path = BRONZE, manifesto: dict | None = None) -> list[str]:
-    """Caminhos do manifesto que começam com o prefixo e não estão na pasta local."""
+    """Caminhos do manifesto que começam com o prefixo e não estão na pasta local, ou estão numa versão antiga."""
     manifesto = ler_manifesto() if manifesto is None else manifesto
-    return [c for c in sorted(manifesto) if c.startswith(prefixo) and not (bronze / c).exists()]
+    com_antiga = {original_de(c) for c in manifesto if c.startswith(ANTERIORES)}
+
+    def falta(c: str) -> bool:
+        local = bronze / c
+        return not local.exists() or (c in com_antiga and caminho_anterior(c, sha256(local)) in manifesto)
+    return [c for c in sorted(manifesto) if c.startswith(prefixo) and falta(c)]
 
 
 def exigir_completa(prefixo: str, bronze: Path = BRONZE, manifesto: dict | None = None) -> None:

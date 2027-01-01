@@ -21,6 +21,7 @@ import pandas as pd
 import xlrd
 from openpyxl.utils.datetime import from_excel
 
+from src.nuvem.bronze_azure import substituidos
 from src.nuvem.copia_local import BronzeIncompleta, exigir_completa
 
 log = logging.getLogger(__name__)
@@ -406,9 +407,22 @@ def diagnosticar(df: pd.DataFrame) -> dict:
     }
 
 
+def nome_da_parte(arquivo: str) -> str:
+    """Nome, sem extensão, das partes da silver que vêm de uma planilha."""
+    return re.sub(r"[^\w.-]+", "_", Path(arquivo).stem)
+
+
+def retirar_substituidas(nomes: set[str], base: Path = SILVER) -> int:
+    """Apaga da silver as partes de planilhas que o IEMA trocou por outra de nome diferente."""
+    partes = [p for n in nomes for p in (base / "fonte=ramqar").glob(f"ano=*/{nome_da_parte(n)}.parquet")]
+    for parte in partes:
+        parte.unlink()
+    return len(partes)
+
+
 def salvar_silver(df: pd.DataFrame, base: Path = SILVER) -> list[Path]:
     """Grava em Parquet, particionado por fonte e ano; sobrescreve o arquivo do mesmo bronze."""
-    nome = re.sub(r"[^\w.-]+", "_", Path(df["arquivo_origem"].iloc[0]).stem)
+    nome = nome_da_parte(df["arquivo_origem"].iloc[0])
     gravados = []
     for ano, parte in df.groupby(df["hora_inicio_utc"].dt.year):
         pasta = base / "fonte=ramqar" / f"ano={ano}"
@@ -435,7 +449,11 @@ def main(argv: list[str] | None = None) -> int:
     pasta = args.pasta or BRONZE_RGV
     classes, nomes, unidades = carregar_classes_flag(), carregar_nomes_parametro(), carregar_unidades()
     lidos, recusados = 0, 0
+    antigas = set() if args.pasta else {Path(c).name for c in substituidos("ramqar/rgv/")}
     for arquivo in sorted(pasta.glob("*.xls*")):
+        if arquivo.name in antigas:
+            log.info("%s: pulada, o IEMA a trocou por outra planilha", arquivo.name)
+            continue
         try:
             df = ler_ramqar(arquivo, classes=classes, nomes=nomes, unidades=unidades)
         except FormatoDesconhecido as erro:
@@ -448,6 +466,8 @@ def main(argv: list[str] | None = None) -> int:
         log.info("%s: %s linhas, %s horas (%s a %s), %s válidas, %s repetidas, %s buracos",
                  arquivo.name, d["linhas"], d["horas"], d["inicio_utc"], d["fim_utc"],
                  d["validas"], d["repetidas"], d["buracos"])
+    if lidos and (retiradas := retirar_substituidas(antigas)):
+        log.info("%s partes de planilhas substituídas saíram da silver", retiradas)
     log.info("%s arquivos lidos, %s recusados", lidos, recusados)
     return 0 if lidos else 1
 
